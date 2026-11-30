@@ -470,11 +470,6 @@ public class riwayattransaksi extends javax.swing.JFrame {
         setLocationRelativeTo(null);
     }
 
-    private void samakanUkuran(java.awt.Window window) {
-        window.setSize(this.getSize());
-        window.setLocationRelativeTo(this);
-    }
-
     private void bukaForm(javax.swing.JFrame form) {
         form.setSize(this.getSize());
         form.setLocationRelativeTo(this);
@@ -632,7 +627,7 @@ public class riwayattransaksi extends javax.swing.JFrame {
         dialog.setResizable(true);
         dialog.getContentPane().add(panel);
         dialog.pack();
-        samakanUkuran(dialog);
+        dialog.setLocationRelativeTo(this);
         panel.setAksiTutup(e -> dialog.dispose());
         dialog.setVisible(true);
     }

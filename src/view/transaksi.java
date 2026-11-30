@@ -113,6 +113,7 @@ public class transaksi extends javax.swing.JFrame {
         lblKembalianJudul = new javax.swing.JLabel();
         lblKembalianNilai = new javax.swing.JLabel();
         btnBayar = new javax.swing.JButton();
+        btnHapusPesanan = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setTitle("Car Wash - Pesan Sekarang");
@@ -395,6 +396,8 @@ public class transaksi extends javax.swing.JFrame {
 
         btnBayar.setText("BAYAR");
 
+        btnHapusPesanan.setText("Hapus Pesanan");
+
         javax.swing.GroupLayout panelPesananLayout = new javax.swing.GroupLayout(panelPesanan);
         panelPesanan.setLayout(panelPesananLayout);
         panelPesananLayout.setHorizontalGroup(
@@ -431,6 +434,8 @@ public class transaksi extends javax.swing.JFrame {
                         .addComponent(lblKembalianNilai))
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, panelPesananLayout.createSequentialGroup()
                         .addGap(0, 0, Short.MAX_VALUE)
+                        .addComponent(btnHapusPesanan, javax.swing.GroupLayout.PREFERRED_SIZE, 150, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(btnBayar, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)))
                 .addContainerGap())
         );
@@ -472,7 +477,9 @@ public class transaksi extends javax.swing.JFrame {
                     .addComponent(lblKembalianJudul)
                     .addComponent(lblKembalianNilai))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(btnBayar)
+                .addGroup(panelPesananLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(btnHapusPesanan)
+                    .addComponent(btnBayar))
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
 
@@ -525,7 +532,7 @@ public class transaksi extends javax.swing.JFrame {
         cmbKategori.setModel(new javax.swing.DefaultComboBoxModel<>(
                 new String[]{"Motor", "Mobil", "SUV", "Lainnya"}));
         cmbPembayaran.setModel(new javax.swing.DefaultComboBoxModel<>(
-                new String[]{"Tunai", "Transfer", "QRIS"}));
+                new String[]{"Tunai", "QRIS"}));
         cmbPembayaran.setSelectedItem("Tunai");
 
         modelLayanan = new DefaultTableModel(
@@ -573,9 +580,7 @@ public class transaksi extends javax.swing.JFrame {
         });
 
         modelPesanan = new DefaultTableModel(
-                new Object[][]{
-                    {"Paket Cuci Bersih", 1, "Rp 60.000", "Rp 60.000"}
-                },
+                new Object[][]{},
                 new Object[]{"Paket Layanan", "Qty", "Harga", "Subtotal"}) {
             @Override
             public boolean isCellEditable(int baris, int kolom) {
@@ -583,6 +588,7 @@ public class transaksi extends javax.swing.JFrame {
             }
         };
         tabelPesanan.setModel(modelPesanan);
+        tabelPesanan.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         tabelPesanan.getColumnModel().getColumn(0).setPreferredWidth(110);
         tabelPesanan.getColumnModel().getColumn(1).setPreferredWidth(35);
         tabelPesanan.getColumnModel().getColumn(2).setPreferredWidth(70);
@@ -633,7 +639,9 @@ public class transaksi extends javax.swing.JFrame {
 
         btnTambahPesanan.addActionListener(e -> tambahKePesanan());
         btnPelangganBaru.addActionListener(e -> tambahPelangganBaru());
+        btnHapusPesanan.addActionListener(e -> hapusPesananTerpilih());
         btnBayar.addActionListener(e -> prosesPembayaran());
+        cmbPembayaran.addActionListener(e -> perbaruiMetodePembayaran());
         btnPesan.addActionListener(e -> {
             lblTanggal.setText(tanggalIndonesia());
             lblJam.setText(jamIndonesia());
@@ -652,12 +660,8 @@ public class transaksi extends javax.swing.JFrame {
         });
 
         perbaruiRingkasan();
+        perbaruiMetodePembayaran();
         setLocationRelativeTo(null);
-    }
-
-    private void samakanUkuran(java.awt.Window window) {
-        window.setSize(this.getSize());
-        window.setLocationRelativeTo(this);
     }
 
     private void bukaForm(javax.swing.JFrame form) {
@@ -725,6 +729,32 @@ public class transaksi extends javax.swing.JFrame {
         perbaruiRingkasan();
     }
 
+    private void hapusPesananTerpilih() {
+        int barisTampil = tabelPesanan.getSelectedRow();
+        if (barisTampil < 0) {
+            JOptionPane.showMessageDialog(this,
+                    "Pilih pesanan pada tabel yang ingin dihapus terlebih dahulu.",
+                    "Peringatan", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        int baris = tabelPesanan.convertRowIndexToModel(barisTampil);
+        String namaPaket = String.valueOf(modelPesanan.getValueAt(baris, 0));
+
+        int jawab = JOptionPane.showConfirmDialog(this,
+                "Hapus \"" + namaPaket + "\" dari pesanan?",
+                "Konfirmasi Hapus Pesanan",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.QUESTION_MESSAGE);
+
+        if (jawab != JOptionPane.YES_OPTION) {
+            return;
+        }
+
+        modelPesanan.removeRow(baris);
+        perbaruiRingkasan();
+    }
+
     private void tambahPelangganBaru() {
         panelpelangganbaru formPelanggan = new panelpelangganbaru();
         javax.swing.JDialog dialog = new javax.swing.JDialog(this, "Tambah Pelanggan Baru", true);
@@ -732,7 +762,7 @@ public class transaksi extends javax.swing.JFrame {
         dialog.setResizable(true);
         dialog.getContentPane().add(formPelanggan);
         dialog.pack();
-        samakanUkuran(dialog);
+        dialog.setLocationRelativeTo(this);
 
         dialog.addWindowListener(new java.awt.event.WindowAdapter() {
             @Override
@@ -782,11 +812,37 @@ public class transaksi extends javax.swing.JFrame {
 
     private void perbaruiRingkasan() {
         double total = totalPesanan();
-        double bayar = parseRupiah(txtBayar.getText());
 
         lblTotalNilai.setText(formatRupiah(total));
+
+        if (pakaiQris()) {
+            lblBayarNilai.setText("");
+            lblKembalianNilai.setText("");
+            return;
+        }
+
+        double bayar = parseRupiah(txtBayar.getText());
         lblBayarNilai.setText(formatRupiah(bayar));
         lblKembalianNilai.setText(formatRupiah(Math.max(bayar - total, 0)));
+    }
+
+    private boolean pakaiQris() {
+        return "QRIS".equals(String.valueOf(cmbPembayaran.getSelectedItem()));
+    }
+
+    private void perbaruiMetodePembayaran() {
+        boolean qris = pakaiQris();
+
+        if (qris) {
+            txtBayar.setText("");
+            txtBayar.setEnabled(false);
+            lblBayarNilai.setText("");
+            lblKembalianNilai.setText("");
+        } else {
+            txtBayar.setEnabled(true);
+        }
+
+        perbaruiRingkasan();
     }
 
     private double totalPesanan() {
@@ -810,18 +866,19 @@ public class transaksi extends javax.swing.JFrame {
         }
 
         double total = totalPesanan();
-        double bayar = parseRupiah(txtBayar.getText());
+        boolean qris = pakaiQris();
+        double bayar = qris ? total : parseRupiah(txtBayar.getText());
 
-        if (bayar < total) {
+        if (!qris && bayar < total) {
             JOptionPane.showMessageDialog(this,
                     "Jumlah pembayaran kurang dari total pesanan.",
                     "Peringatan", JOptionPane.WARNING_MESSAGE);
             return;
         }
 
-        if ("QRIS".equals(String.valueOf(cmbPembayaran.getSelectedItem()))) {
+        if (qris) {
             scanqris scan = new scanqris(this, true);
-            samakanUkuran(scan);
+            scan.setLocationRelativeTo(this);
             scan.setVisible(true);
 
             if (!scan.isDisetujui()) {
@@ -829,7 +886,7 @@ public class transaksi extends javax.swing.JFrame {
             }
 
             konfirmasipembayaran konfirmasi = new konfirmasipembayaran(this, true);
-            samakanUkuran(konfirmasi);
+            konfirmasi.setLocationRelativeTo(this);
             konfirmasi.setVisible(true);
 
             if (!konfirmasi.isDisetujui()) {
@@ -932,7 +989,7 @@ public class transaksi extends javax.swing.JFrame {
         dialog.setResizable(true);
         dialog.getContentPane().add(panel);
         dialog.pack();
-        samakanUkuran(dialog);
+        dialog.setLocationRelativeTo(this);
         panel.setAksiCetak(e -> dialog.dispose());
         dialog.setVisible(true);
     }
@@ -977,9 +1034,14 @@ public class transaksi extends javax.swing.JFrame {
         teks.append("--------------------------------\n");
         teks.append("Biaya Tambahan : ").append(formatRupiah(BIAYA_TAMBAHAN)).append('\n');
         teks.append("Total          : ").append(formatRupiah(total)).append('\n');
-        teks.append("Bayar          : ").append(formatRupiah(bayar)).append('\n');
-        teks.append("Kembalian      : ").append(formatRupiah(Math.max(bayar - total, 0))).append('\n');
         teks.append("Metode         : ").append(metode).append('\n');
+        if ("QRIS".equals(metode)) {
+            teks.append("Bayar          : -\n");
+            teks.append("Kembalian      : -\n");
+        } else {
+            teks.append("Bayar          : ").append(formatRupiah(bayar)).append('\n');
+            teks.append("Kembalian      : ").append(formatRupiah(Math.max(bayar - total, 0))).append('\n');
+        }
         teks.append("--------------------------------\n");
         teks.append("         Terima Kasih\n");
 
@@ -1095,6 +1157,7 @@ public class transaksi extends javax.swing.JFrame {
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnBayar;
+    private javax.swing.JButton btnHapusPesanan;
     private javax.swing.JButton btnPaket;
     private javax.swing.JButton btnPelanggan;
     private javax.swing.JButton btnPelangganBaru;

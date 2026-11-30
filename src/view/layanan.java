@@ -413,11 +413,6 @@ public class layanan extends javax.swing.JFrame {
         setLocationRelativeTo(null);
     }
 
-    private void samakanUkuran(java.awt.Window window) {
-        window.setSize(this.getSize());
-        window.setLocationRelativeTo(this);
-    }
-
     private void bukaForm(javax.swing.JFrame form) {
         form.setSize(this.getSize());
         form.setLocationRelativeTo(this);
@@ -499,7 +494,7 @@ public class layanan extends javax.swing.JFrame {
     private boolean konfirmasi(String pesan, String keterangan) {
         konfirmasilayanan dialog = new konfirmasilayanan(this, true);
         dialog.setPesan(pesan, keterangan);
-        samakanUkuran(dialog);
+        dialog.setLocationRelativeTo(this);
         dialog.setVisible(true);
         return dialog.isDisetujui();
     }
@@ -529,7 +524,7 @@ public class layanan extends javax.swing.JFrame {
         dialog.setResizable(true);
         dialog.getContentPane().add(panel);
         dialog.pack();
-        samakanUkuran(dialog);
+        dialog.setLocationRelativeTo(this);
 
         panel.setAksiSimpan(e -> {
             String namaBaru = panel.getNamaPaketLayanan();
@@ -591,7 +586,7 @@ public class layanan extends javax.swing.JFrame {
         dialog.setResizable(true);
         dialog.getContentPane().add(panel);
         dialog.pack();
-        samakanUkuran(dialog);
+        dialog.setLocationRelativeTo(this);
 
         panel.setAksiTutup(e -> dialog.dispose());
         dialog.setVisible(true);
@@ -612,7 +607,7 @@ public class layanan extends javax.swing.JFrame {
         dialog.setResizable(true);
         dialog.getContentPane().add(panel);
         dialog.pack();
-        samakanUkuran(dialog);
+        dialog.setLocationRelativeTo(this);
 
         panel.setAksiIya(e -> {
             int baris = tabelLayanan.convertRowIndexToModel(barisTampil);
