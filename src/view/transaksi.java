@@ -634,7 +634,10 @@ public class transaksi extends javax.swing.JFrame {
             dispose();
         });
         btnPaket.addActionListener(e -> tampilkanBelumTersedia("Paket Layanan"));
-        btnRiwayat.addActionListener(e -> tampilkanBelumTersedia("Riwayat Transaksi"));
+        btnRiwayat.addActionListener(e -> {
+            new riwayattransaksi().setVisible(true);
+            dispose();
+        });
 
         tabelLayanan.addMouseListener(new java.awt.event.MouseAdapter() {
             @Override
@@ -881,7 +884,7 @@ public class transaksi extends javax.swing.JFrame {
         DecimalFormatSymbols simbol = new DecimalFormatSymbols(Locale.forLanguageTag("id-ID"));
         simbol.setGroupingSeparator('.');
         simbol.setDecimalSeparator(',');
-        return new DecimalFormat("'Rp ' #,##0", simbol);
+        return new DecimalFormat("'Rp' #,##0", simbol);
     }
 
     private String formatRupiah(double nilai) {
