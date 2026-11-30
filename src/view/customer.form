@@ -303,11 +303,14 @@
                           <EmptySpace max="-2" attributes="0"/>
                           <Group type="103" groupAlignment="0" attributes="0">
                               <Group type="102" alignment="0" attributes="0">
-                                  <EmptySpace min="0" pref="0" max="32767" attributes="0"/>
                                   <Component id="lblCari" min="-2" max="-2" attributes="0"/>
                                   <EmptySpace max="-2" attributes="0"/>
-                                  <Component id="txtCari" min="-2" pref="300" max="-2" attributes="0"/>
-                                  <EmptySpace min="0" pref="0" max="32767" attributes="0"/>
+                                  <Component id="txtCari" min="-2" pref="260" max="-2" attributes="0"/>
+                                  <EmptySpace max="-2" attributes="0"/>
+                                  <Component id="btnEdit" min="-2" pref="90" max="-2" attributes="0"/>
+                                  <EmptySpace max="-2" attributes="0"/>
+                                  <Component id="btnHapus" min="-2" pref="90" max="-2" attributes="0"/>
+                                  <EmptySpace max="32767" attributes="0"/>
                               </Group>
                               <Component id="scrollPelanggan" max="32767" attributes="0"/>
                           </Group>
@@ -322,6 +325,8 @@
                           <Group type="103" groupAlignment="3" attributes="0">
                               <Component id="lblCari" alignment="3" min="-2" max="-2" attributes="0"/>
                               <Component id="txtCari" alignment="3" min="-2" max="-2" attributes="0"/>
+                              <Component id="btnEdit" alignment="3" min="-2" max="-2" attributes="0"/>
+                              <Component id="btnHapus" alignment="3" min="-2" max="-2" attributes="0"/>
                           </Group>
                           <EmptySpace max="-2" attributes="0"/>
                           <Component id="scrollPelanggan" max="32767" attributes="0"/>
@@ -337,6 +342,16 @@
                   </Properties>
                 </Component>
                 <Component class="javax.swing.JTextField" name="txtCari"/>
+                <Component class="javax.swing.JButton" name="btnEdit">
+                  <Properties>
+                    <Property name="text" type="java.lang.String" value="Edit"/>
+                  </Properties>
+                </Component>
+                <Component class="javax.swing.JButton" name="btnHapus">
+                  <Properties>
+                    <Property name="text" type="java.lang.String" value="Hapus"/>
+                  </Properties>
+                </Component>
                 <Container class="javax.swing.JScrollPane" name="scrollPelanggan">
                   <AuxValues>
                     <AuxValue name="autoScrollPane" type="java.lang.Boolean" value="true"/>
@@ -347,7 +362,7 @@
                     <Component class="javax.swing.JTable" name="tabelPelanggan">
                       <Properties>
                         <Property name="model" type="javax.swing.table.TableModel" editor="org.netbeans.modules.form.editors2.TableModelEditor">
-                          <Table columnCount="5" rowCount="2">
+                          <Table columnCount="4" rowCount="2">
                             <Column editable="false" title="ID" type="java.lang.Object">
                               <Data value="1"/>
                               <Data value="2"/>
@@ -363,10 +378,6 @@
                             <Column editable="false" title="Alamat" type="java.lang.Object">
                               <Data value="Jl. Mana Aja, Terserah"/>
                               <Data value="Jl. Kampung Durian"/>
-                            </Column>
-                            <Column editable="false" title="Ubah/Hapus" type="java.lang.Object">
-                              <Data value="Ubah/Hapus"/>
-                              <Data value="Ubah/Hapus"/>
                             </Column>
                           </Table>
                         </Property>
@@ -388,11 +399,6 @@
                               <Renderer/>
                             </Column>
                             <Column maxWidth="-1" minWidth="-1" prefWidth="260" resizable="true">
-                              <Title/>
-                              <Editor/>
-                              <Renderer/>
-                            </Column>
-                            <Column maxWidth="-1" minWidth="-1" prefWidth="100" resizable="true">
                               <Title/>
                               <Editor/>
                               <Renderer/>

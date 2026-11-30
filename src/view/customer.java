@@ -63,6 +63,8 @@ public class customer extends javax.swing.JFrame {
         txtAlamat = new javax.swing.JTextField();
         btnTambah = new javax.swing.JButton();
         btnBatal = new javax.swing.JButton();
+        btnEdit = new javax.swing.JButton();
+        btnHapus = new javax.swing.JButton();
         panelDataPelanggan = new javax.swing.JPanel();
         lblCari = new javax.swing.JLabel();
         txtCari = new javax.swing.JTextField();
@@ -144,6 +146,10 @@ public class customer extends javax.swing.JFrame {
 
         btnBatal.setText("Batal");
 
+        btnEdit.setText("Edit");
+
+        btnHapus.setText("Hapus");
+
         javax.swing.GroupLayout panelPelangganBaruLayout = new javax.swing.GroupLayout(panelPelangganBaru);
         panelPelangganBaru.setLayout(panelPelangganBaruLayout);
         panelPelangganBaruLayout.setHorizontalGroup(
@@ -195,15 +201,15 @@ public class customer extends javax.swing.JFrame {
 
         tabelPelanggan.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
-                {"1", "Budi Utomo", "089648554678", "Jl. Mana Aja, Terserah", "Ubah/Hapus"},
-                {"2", "Ismail Bin Mali", "082236779045", "Jl. Kampung Durian", "Ubah/Hapus"}
+                {"1", "Budi Utomo", "089648554678", "Jl. Mana Aja, Terserah"},
+                {"2", "Ismail Bin Mali", "082236779045", "Jl. Kampung Durian"}
             },
             new String [] {
-                "ID", "Nama Lengkap", "Nomor Telepon", "Alamat", "Ubah/Hapus"
+                "ID", "Nama Lengkap", "Nomor Telepon", "Alamat"
             }
         ) {
             boolean[] canEdit = new boolean [] {
-                false, false, false, false, false
+                false, false, false, false
             };
 
             public boolean isCellEditable(int rowIndex, int columnIndex) {
@@ -220,10 +226,13 @@ public class customer extends javax.swing.JFrame {
                 .addContainerGap()
                 .addGroup(panelDataPelangganLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(panelDataPelangganLayout.createSequentialGroup()
-                        .addGap(0, 0, Short.MAX_VALUE)
                         .addComponent(lblCari)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(txtCari, javax.swing.GroupLayout.PREFERRED_SIZE, 300, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(txtCari, javax.swing.GroupLayout.PREFERRED_SIZE, 260, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(btnEdit, javax.swing.GroupLayout.PREFERRED_SIZE, 90, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(btnHapus, javax.swing.GroupLayout.PREFERRED_SIZE, 90, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(0, 0, Short.MAX_VALUE))
                     .addComponent(scrollPelanggan, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                 .addContainerGap())
@@ -234,7 +243,9 @@ public class customer extends javax.swing.JFrame {
                 .addContainerGap()
                 .addGroup(panelDataPelangganLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(lblCari)
-                    .addComponent(txtCari, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(txtCari, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnEdit)
+                    .addComponent(btnHapus))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(scrollPelanggan, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addContainerGap())
@@ -305,10 +316,10 @@ public class customer extends javax.swing.JFrame {
 
         modelPelanggan = new DefaultTableModel(
                 new Object[][]{
-                    {"1", "Budi Utomo", "089648554678", "Jl. Mana Aja, Terserah", "Ubah/Hapus"},
-                    {"2", "Ismail Bin Mali", "082236779045", "Jl. Kampung Durian", "Ubah/Hapus"}
+                    {"1", "Budi Utomo", "089648554678", "Jl. Mana Aja, Terserah"},
+                    {"2", "Ismail Bin Mali", "082236779045", "Jl. Kampung Durian"}
                 },
-                new Object[]{"ID", "Nama Lengkap", "Nomor Telepon", "Alamat", "Ubah/Hapus"}) {
+                new Object[]{"ID", "Nama Lengkap", "Nomor Telepon", "Alamat"}) {
             @Override
             public boolean isCellEditable(int baris, int kolom) {
                 return false;
@@ -320,7 +331,6 @@ public class customer extends javax.swing.JFrame {
         tabelPelanggan.getColumnModel().getColumn(1).setPreferredWidth(160);
         tabelPelanggan.getColumnModel().getColumn(2).setPreferredWidth(130);
         tabelPelanggan.getColumnModel().getColumn(3).setPreferredWidth(260);
-        tabelPelanggan.getColumnModel().getColumn(4).setPreferredWidth(100);
 
         TableRowSorter<DefaultTableModel> sorter = new TableRowSorter<>(modelPelanggan);
         tabelPelanggan.setRowSorter(sorter);
@@ -349,8 +359,19 @@ public class customer extends javax.swing.JFrame {
             }
         });
 
+        tabelPelanggan.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                if (evt.getClickCount() == 2) {
+                    bukaDialogDetail();
+                }
+            }
+        });
+
         btnTambah.addActionListener(e -> tambahPelanggan());
-        btnBatal.addActionListener(e -> bersihkanForm());
+        btnBatal.addActionListener(e -> batalkanForm());
+        btnEdit.addActionListener(e -> bukaDialogUbah());
+        btnHapus.addActionListener(e -> hapusPelanggan());
         btnPesan.addActionListener(e -> tampilkanBelumTersedia("Pesan Sekarang"));
         btnPaket.addActionListener(e -> tampilkanBelumTersedia("Paket Layanan"));
         btnRiwayat.addActionListener(e -> tampilkanBelumTersedia("Riwayat Transaksi"));
@@ -359,6 +380,11 @@ public class customer extends javax.swing.JFrame {
     }
 
     private void tambahPelanggan() {
+        if (!konfirmasi("Apakah Anda ingin menambahkan data pelanggan baru?",
+                "Data pelanggan baru akan disimpan ke daftar pelanggan.")) {
+            return;
+        }
+
         String nama = txtNamaLengkap.getText().trim();
         String telepon = txtNomorTelepon.getText().trim();
         String alamat = txtAlamat.getText().trim();
@@ -371,8 +397,143 @@ public class customer extends javax.swing.JFrame {
         }
 
         int id = modelPelanggan.getRowCount() + 1;
-        modelPelanggan.addRow(new Object[]{String.valueOf(id), nama, telepon, alamat, "Ubah/Hapus"});
+        modelPelanggan.addRow(new Object[]{String.valueOf(id), nama, telepon, alamat});
         bersihkanForm();
+    }
+
+    private void batalkanForm() {
+        if (formKosong()) {
+            bersihkanForm();
+            return;
+        }
+
+        if (konfirmasi("Apakah Anda ingin membatalkan data pelanggan baru?",
+                "Data yang sudah ditambahkan otomatis akan hilang.")) {
+            bersihkanForm();
+        }
+    }
+
+    private boolean formKosong() {
+        return txtNamaLengkap.getText().trim().isEmpty()
+                && txtNomorTelepon.getText().trim().isEmpty()
+                && txtAlamat.getText().trim().isEmpty();
+    }
+
+    private boolean konfirmasi(String pesan, String keterangan) {
+        konfirmasipelanggan dialog = new konfirmasipelanggan(this, true);
+        dialog.setPesan(pesan, keterangan);
+        dialog.setLocationRelativeTo(this);
+        dialog.setVisible(true);
+        return dialog.isDisetujui();
+    }
+
+    private void bukaDialogDetail() {
+        int barisTampil = tabelPelanggan.getSelectedRow();
+        if (barisTampil < 0) {
+            return;
+        }
+
+        int baris = tabelPelanggan.convertRowIndexToModel(barisTampil);
+
+        paneldetailpelanggan panel = new paneldetailpelanggan();
+        panel.setData(
+                String.valueOf(modelPelanggan.getValueAt(baris, 1)),
+                String.valueOf(modelPelanggan.getValueAt(baris, 2)),
+                String.valueOf(modelPelanggan.getValueAt(baris, 3)));
+
+        javax.swing.JDialog dialog = new javax.swing.JDialog(this, "Detail Pelanggan", true);
+        dialog.setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+        dialog.setResizable(false);
+        dialog.getContentPane().add(panel);
+        dialog.pack();
+        dialog.setLocationRelativeTo(this);
+
+        panel.setAksiTutup(e -> dialog.dispose());
+        dialog.addWindowListener(new java.awt.event.WindowAdapter() {
+            @Override
+            public void windowOpened(java.awt.event.WindowEvent evt) {
+                panel.fokusKeTombolTutup();
+            }
+        });
+        dialog.setVisible(true);
+    }
+
+    private void bukaDialogUbah() {
+        int barisTampil = tabelPelanggan.getSelectedRow();
+        if (barisTampil < 0) {
+            JOptionPane.showMessageDialog(this,
+                    "Pilih data pelanggan yang ingin diubah terlebih dahulu.",
+                    "Peringatan", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        int baris = tabelPelanggan.convertRowIndexToModel(barisTampil);
+
+        panelubahpelanggan panel = new panelubahpelanggan();
+        panel.setData(
+                String.valueOf(modelPelanggan.getValueAt(baris, 1)),
+                String.valueOf(modelPelanggan.getValueAt(baris, 2)),
+                String.valueOf(modelPelanggan.getValueAt(baris, 3)));
+
+        javax.swing.JDialog dialog = new javax.swing.JDialog(this, "Ubah Data Pelanggan", true);
+        dialog.setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+        dialog.setResizable(false);
+        dialog.getContentPane().add(panel);
+        dialog.pack();
+        dialog.setLocationRelativeTo(this);
+
+        panel.setAksiSimpan(e -> {
+            String namaBaru = panel.getNamaLengkap();
+            String teleponBaru = panel.getNomorTelepon();
+
+            if (namaBaru.isEmpty() || teleponBaru.isEmpty()) {
+                JOptionPane.showMessageDialog(dialog,
+                        "Nama lengkap dan nomor telepon harus diisi.",
+                        "Peringatan", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+
+            modelPelanggan.setValueAt(namaBaru, baris, 1);
+            modelPelanggan.setValueAt(teleponBaru, baris, 2);
+            modelPelanggan.setValueAt(panel.getAlamat(), baris, 3);
+            dialog.dispose();
+        });
+
+        panel.setAksiBatal(e -> dialog.dispose());
+        dialog.addWindowListener(new java.awt.event.WindowAdapter() {
+            @Override
+            public void windowOpened(java.awt.event.WindowEvent evt) {
+                panel.fokusKeNama();
+            }
+        });
+        dialog.setVisible(true);
+    }
+
+    private void hapusPelanggan() {
+        int barisTampil = tabelPelanggan.getSelectedRow();
+        if (barisTampil < 0) {
+            JOptionPane.showMessageDialog(this,
+                    "Pilih data pelanggan yang ingin dihapus terlebih dahulu.",
+                    "Peringatan", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        panelhapuspelanggan panel = new panelhapuspelanggan();
+        javax.swing.JDialog dialog = new javax.swing.JDialog(this, "Hapus Data Pelanggan", true);
+        dialog.setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+        dialog.setResizable(false);
+        dialog.getContentPane().add(panel);
+        dialog.pack();
+        dialog.setLocationRelativeTo(this);
+
+        panel.setAksiIya(e -> {
+            int baris = tabelPelanggan.convertRowIndexToModel(barisTampil);
+            modelPelanggan.removeRow(baris);
+            dialog.dispose();
+        });
+
+        panel.setAksiTidak(e -> dialog.dispose());
+        dialog.setVisible(true);
     }
 
     private void bersihkanForm() {
@@ -431,6 +592,8 @@ public class customer extends javax.swing.JFrame {
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnBatal;
+    private javax.swing.JButton btnEdit;
+    private javax.swing.JButton btnHapus;
     private javax.swing.JButton btnPaket;
     private javax.swing.JButton btnPelanggan;
     private javax.swing.JButton btnPesan;
