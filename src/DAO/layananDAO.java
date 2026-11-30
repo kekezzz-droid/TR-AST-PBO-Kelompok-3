@@ -94,4 +94,40 @@ public class layananDAO {
             return false;
         }
     }
+    
+    public ArrayList<Object[]> getLayananTerlaris(int limit) {
+        ArrayList<Object[]> data = new ArrayList<>();
+        String sql = "SELECT pl.idPktLyn, pl.`Nama Paket Layanan`, "
+                + "SUM(dt.`Jumlah Paket`) AS total_terjual, "
+                + "SUM(dt.Subtotal) AS total_pendapatan "
+                + "FROM `Detail Transaksi` dt "
+                + "JOIN `Paket Layanan` pl ON dt.idPktLyn = pl.idPktLyn "
+                + "GROUP BY pl.idPktLyn, pl.`Nama Paket Layanan` "
+                + "ORDER BY total_terjual DESC, total_pendapatan DESC "
+                + "LIMIT ?";
+
+        try (PreparedStatement ps = getConnection().prepareStatement(sql)) {
+            ps.setInt(1, limit);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    data.add(new Object[]{
+                        rs.getInt("idPktLyn"),
+                        rs.getString("Nama Paket Layanan"),
+                        rs.getInt("total_terjual"),
+                        rs.getDouble("total_pendapatan")
+                    });
+                }
+            }
+        } catch (SQLException e) {
+            System.out.println(e.getMessage());
+        }
+
+        return data;
+    }
+
+    public Object[] getLayananTerlarisSatu() {
+        ArrayList<Object[]> hasil = getLayananTerlaris(1);
+        return hasil.isEmpty() ? null : hasil.get(0);
+    }
 }
