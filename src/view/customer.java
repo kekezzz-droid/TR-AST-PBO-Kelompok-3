@@ -353,7 +353,10 @@ public class customer extends javax.swing.JFrame {
         btnBatal.addActionListener(e -> bersihkanForm());
         btnPesan.addActionListener(e -> tampilkanBelumTersedia("Pesan Sekarang"));
         btnPaket.addActionListener(e -> tampilkanBelumTersedia("Paket Layanan"));
-        btnRiwayat.addActionListener(e -> tampilkanBelumTersedia("Riwayat Transaksi"));
+        btnRiwayat.addActionListener(e -> {
+            new riwayattransaksi().setVisible(true);
+            dispose();
+        });
 
         setLocationRelativeTo(null);
     }
