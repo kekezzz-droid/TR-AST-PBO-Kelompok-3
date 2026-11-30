@@ -4,10 +4,35 @@
  */
 package Controller;
 
+import DAO.transaksiDAO;
+import model.transaksi;
+import java.util.ArrayList;
+
 /**
  *
  * @author ASUS
  */
 public class transaksicontroller {
-    
+
+    private transaksiDAO transaksiDAO = new transaksiDAO();
+
+    // CREATE
+    public boolean tambah(transaksi t) {
+        return transaksiDAO.tambah(t);
+    }
+
+    // READ
+    public ArrayList<transaksi> getAll() {
+        return transaksiDAO.getAll();
+    }
+
+    // UPDATE
+    public boolean update(transaksi t) {
+        return transaksiDAO.update(t);
+    }
+
+    // DELETE
+    public boolean hapus(int id) {
+        return transaksiDAO.hapus(id);
+    }
 }
