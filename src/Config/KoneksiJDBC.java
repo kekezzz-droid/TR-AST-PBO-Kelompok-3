@@ -1,4 +1,4 @@
-package Config;
+package Config; //yaaa
 
 import java.sql.Connection;
 import java.sql.DriverManager;
