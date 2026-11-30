@@ -4,12 +4,16 @@
  */
 package view;
 
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.regex.Pattern;
 import javax.swing.RowFilter;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableRowSorter;
+import Controller.transaksicontroller;
+import model.transaksi;
 
 /**
  *
@@ -20,6 +24,7 @@ public class paneldetailpelanggan extends javax.swing.JPanel {
     private static final String PLACEHOLDER_CARI = "Cari Nomor Polisi...";
 
     private DefaultTableModel modelKendaraan;
+    private final transaksicontroller transaksiController = new transaksicontroller();
 
     /**
      * Creates new form paneldetailpelanggan
@@ -151,11 +156,8 @@ public class paneldetailpelanggan extends javax.swing.JPanel {
         pasangPlaceholder(txtCari, PLACEHOLDER_CARI);
 
         modelKendaraan = new DefaultTableModel(
-                new Object[][]{
-                    {"H 5463 JS", "Pribadi", "Ubah/Hapus"},
-                    {"AB 7878 G", "Avanza", "Ubah/Hapus"}
-                },
-                new Object[]{"Nomor Polisi", "Jenis Mobil", "Ubah/Hapus"}) {
+                new Object[][]{},
+                new Object[]{"Nomor Polisi", "Tanggal", "Total"}) {
             @Override
             public boolean isCellEditable(int baris, int kolom) {
                 return false;
@@ -196,9 +198,41 @@ public class paneldetailpelanggan extends javax.swing.JPanel {
     }
 
     public void setData(String nama, String telepon, String alamat) {
+        setData(-1, nama, telepon, alamat);
+    }
+
+    public void setData(int idPelanggan, String nama, String telepon, String alamat) {
         lblNama.setText("Nama : " + nama);
         lblNomorTelepon.setText("Nomor Telepon : " + telepon);
         lblAlamat.setText("Alamat : " + alamat);
+        muatRiwayat(idPelanggan);
+    }
+
+    private void muatRiwayat(int idPelanggan) {
+        modelKendaraan.setRowCount(0);
+        if (idPelanggan <= 0) {
+            return;
+        }
+
+        ArrayList<transaksi> daftar = transaksiController.getAll();
+        SimpleDateFormat format = new SimpleDateFormat("dd/MM/yyyy HH.mm");
+
+        for (transaksi t : daftar) {
+            if (t.getIdPelanggan() != idPelanggan) {
+                continue;
+            }
+
+            String nomor = t.getNomorPolisiMobil();
+            if (nomor == null || nomor.trim().isEmpty()) {
+                nomor = "-";
+            }
+
+            modelKendaraan.addRow(new Object[]{
+                nomor,
+                t.getTanggal() == null ? "-" : format.format(t.getTanggal()) + " WIB",
+                "Rp " + String.format("%,.0f", t.getTotal()).replace(',', '.')
+            });
+        }
     }
 
     public void setAksiTutup(java.awt.event.ActionListener aksi) {

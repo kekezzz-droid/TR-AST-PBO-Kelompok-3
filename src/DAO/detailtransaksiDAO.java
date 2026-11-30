@@ -63,6 +63,33 @@ public class detailtransaksiDAO {
         return data;
     }
 
+    // READ - detail berdasarkan id transaksi
+    public ArrayList<detailtransaksi> getByTransaksi(int idTransaksi) {
+        ArrayList<detailtransaksi> data = new ArrayList<>();
+        String sql = "SELECT * FROM `Detail Transaksi` WHERE idTransaksi=?";
+
+        try (PreparedStatement ps = getConnection().prepareStatement(sql)) {
+            ps.setInt(1, idTransaksi);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    detailtransaksi d = new detailtransaksi();
+                    d.setIdDetailTR(rs.getInt("idDetailTR"));
+                    d.setIdTransaksi(rs.getInt("idTransaksi"));
+                    d.setIdPktLyn(rs.getInt("idPktLyn"));
+                    d.setNamaPaket(rs.getString("Nama Paket"));
+                    d.setJumlahPaket(rs.getInt("Jumlah Paket"));
+                    d.setSubtotal(rs.getDouble("Subtotal"));
+                    data.add(d);
+                }
+            }
+        } catch (SQLException e) {
+            System.out.println(e.getMessage());
+        }
+
+        return data;
+    }
+
     // UPDATE
     public boolean update(detailtransaksi d) {
         String sql = "UPDATE `Detail Transaksi` SET "

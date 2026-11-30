@@ -5,12 +5,17 @@
 package view;
 
 import java.awt.Font;
+import java.sql.Timestamp;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
+import Controller.layananterlariscontroller;
+import Controller.transaksicontroller;
 
 /**
  *
@@ -19,6 +24,10 @@ import javax.swing.JOptionPane;
 public class dashboard extends javax.swing.JFrame {
 
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(dashboard.class.getName());
+
+    private final transaksicontroller transaksiController = new transaksicontroller();
+    private final layananterlariscontroller layananTerlarisController = new layananterlariscontroller();
+    private DefaultTableModel modelPeringkat;
 
     /**
      * Creates new form dashboard
@@ -85,7 +94,7 @@ public class dashboard extends javax.swing.JFrame {
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setTitle("Car Wash - Dashboard");
-        setResizable(false);
+        setResizable(true);
 
         sidebar.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
 
@@ -502,22 +511,23 @@ public class dashboard extends javax.swing.JFrame {
         lblTanggal.setText(tanggalIndonesia());
         lblJam.setText(jamIndonesia());
 
+        modelPeringkat = new DefaultTableModel(
+                new Object[][]{},
+                new Object[]{"No", "Layanan", "Porsi", "Pendapatan"}) {
+            @Override
+            public boolean isCellEditable(int baris, int kolom) {
+                return false;
+            }
+        };
+        tabelPeringkat.setModel(modelPeringkat);
+
         aturFont();
         aturTabelPeringkat();
 
-        btnPesan.addActionListener(e -> {
-            new transaksi().setVisible(true);
-            dispose();
-        });
-        btnPelanggan.addActionListener(e -> {
-            new customer().setVisible(true);
-            dispose();
-        });
-        btnPaket.addActionListener(e -> tampilkanBelumTersedia("Paket Layanan"));
-        btnRiwayat.addActionListener(e -> {
-            new riwayattransaksi().setVisible(true);
-            dispose();
-        });
+        btnPesan.addActionListener(e -> bukaForm(new transaksi()));
+        btnPelanggan.addActionListener(e -> bukaForm(new customer()));
+        btnPaket.addActionListener(e -> bukaForm(new layanan()));
+        btnRiwayat.addActionListener(e -> bukaForm(new riwayattransaksi()));
 
         btnBulanIni.addActionListener(e -> pilihPeriode(btnBulanIni));
         btnMingguIni.addActionListener(e -> pilihPeriode(btnMingguIni));
@@ -526,6 +536,13 @@ public class dashboard extends javax.swing.JFrame {
 
         pack();
         setLocationRelativeTo(null);
+    }
+
+    private void bukaForm(javax.swing.JFrame form) {
+        form.setSize(this.getSize());
+        form.setLocationRelativeTo(this);
+        form.setVisible(true);
+        dispose();
     }
 
     private void aturFont() {
@@ -552,6 +569,91 @@ public class dashboard extends javax.swing.JFrame {
         for (JButton tombol : semuaTombol) {
             perbesarFont(tombol, 0, tombol == dipilih);
         }
+
+        LocalDate hariIni = LocalDate.now();
+        LocalDate awal;
+        if (dipilih == btnHariIni) {
+            awal = hariIni;
+        } else if (dipilih == btnMingguIni) {
+            awal = hariIni.minusDays(6);
+        } else {
+            awal = hariIni.withDayOfMonth(1);
+        }
+
+        Timestamp awalPeriode = Timestamp.valueOf(awal.atStartOfDay());
+        Timestamp akhirPeriode = Timestamp.valueOf(hariIni.plusDays(1).atStartOfDay());
+        muatDashboard(awalPeriode, akhirPeriode);
+    }
+
+    private void muatDashboard(Timestamp awal, Timestamp akhir) {
+        ArrayList<Object[]> terlaris = layananTerlarisController.getLayananTerlaris(100, awal, akhir);
+
+        modelPeringkat.setRowCount(0);
+
+        int totalTerjual = 0;
+        for (Object[] baris : terlaris) {
+            totalTerjual += ((Number) baris[2]).intValue();
+        }
+
+        int nomor = 1;
+        for (Object[] baris : terlaris) {
+            int jumlah = ((Number) baris[2]).intValue();
+            double pendapatan = ((Number) baris[3]).doubleValue();
+            double porsi = totalTerjual == 0 ? 0 : (jumlah * 100.0) / totalTerjual;
+
+            modelPeringkat.addRow(new Object[]{
+                String.valueOf(nomor++),
+                baris[1],
+                String.format("%.0f%%", porsi),
+                formatRupiah(pendapatan)
+            });
+        }
+
+        if (terlaris.isEmpty()) {
+            lblTerlarisNilai.setText("-");
+            lblTerjualNilai.setText("0");
+        } else {
+            lblTerlarisNilai.setText(String.valueOf(terlaris.get(0)[1]));
+            lblTerjualNilai.setText(String.valueOf(totalTerjual));
+        }
+
+        double pendapatanPeriode = 0;
+        for (model.transaksi t : transaksiController.getAll()) {
+            Timestamp tanggal = t.getTanggal();
+            if (tanggal != null && !tanggal.before(awal) && tanggal.before(akhir)) {
+                pendapatanPeriode += t.getTotal();
+            }
+        }
+        lblPendapatanNilai.setText(formatRupiah(pendapatanPeriode));
+
+        isiEmpatTeratas(terlaris, totalTerjual);
+    }
+
+    private void isiEmpatTeratas(ArrayList<Object[]> terlaris, int totalTerjual) {
+        javax.swing.JLabel[] label = {lblLayanan1, lblLayanan2, lblLayanan3, lblLayanan4};
+        javax.swing.JProgressBar[] bar = {barLayanan1, barLayanan2, barLayanan3, barLayanan4};
+        javax.swing.JLabel[] jumlah = {lblJumlah1, lblJumlah2, lblJumlah3, lblJumlah4};
+
+        for (int i = 0; i < label.length; i++) {
+            if (i < terlaris.size()) {
+                Object[] data = terlaris.get(i);
+                int nilai = ((Number) data[2]).intValue();
+
+                label[i].setText(String.valueOf(data[1]));
+                jumlah[i].setText(String.valueOf(nilai));
+                bar[i].setMaximum(Math.max(totalTerjual, 1));
+                bar[i].setValue(nilai);
+            } else {
+                label[i].setText("-");
+                jumlah[i].setText("0");
+                bar[i].setMaximum(Math.max(totalTerjual, 1));
+                bar[i].setValue(0);
+            }
+        }
+    }
+
+    private String formatRupiah(double nilai) {
+        return "Rp " + String.format("%,.0f", nilai).replace(',', '.');
     }
 
     private static void perbesarFont(JComponent komponen, int tambahan, boolean tebal) {

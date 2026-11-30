@@ -26,6 +26,11 @@ public class layanancontroller {
         return layananDAO.getAll();
     }
 
+    // READ - berdasarkan id
+    public layanan getById(int id) {
+        return layananDAO.getById(id);
+    }
+
     // UPDATE
     public boolean update(layanan p) {
         return layananDAO.update(p);

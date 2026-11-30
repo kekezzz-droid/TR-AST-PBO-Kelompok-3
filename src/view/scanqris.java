@@ -37,7 +37,7 @@ public class scanqris extends javax.swing.JDialog {
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setTitle("Scan Qris");
-        setResizable(false);
+        setResizable(true);
 
         lblJudul.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         lblJudul.setText("Scan Qris");

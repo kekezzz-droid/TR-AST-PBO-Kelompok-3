@@ -4,8 +4,10 @@
  */
 package view;
 
+import java.sql.Timestamp;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
+import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
@@ -18,6 +20,9 @@ import javax.swing.ListSelectionModel;
 import javax.swing.RowFilter;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableRowSorter;
+import Controller.detailtransaksicontroller;
+import Controller.transaksicontroller;
+import model.detailtransaksi;
 
 /**
  *
@@ -34,6 +39,8 @@ public class riwayattransaksi extends javax.swing.JFrame {
 
     private DefaultTableModel modelRiwayat;
     private TableRowSorter<DefaultTableModel> sorterRiwayat;
+    private final transaksicontroller transaksiController = new transaksicontroller();
+    private final detailtransaksicontroller detailController = new detailtransaksicontroller();
 
     /**
      * Creates new form riwayattransaksi
@@ -86,7 +93,7 @@ public class riwayattransaksi extends javax.swing.JFrame {
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setTitle("Car Wash - Riwayat Transaksi");
-        setResizable(false);
+        setResizable(true);
 
         sidebar.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
 
@@ -406,10 +413,7 @@ public class riwayattransaksi extends javax.swing.JFrame {
         txtTanggalAkhir.setText(hariIni.format(FORMAT_TANGGAL));
 
         modelRiwayat = new DefaultTableModel(
-                new Object[][]{
-                    {"1", hariIni.format(FORMAT_TANGGAL) + " " + jamIndonesia(), "Anonim",
-                        "B 6 6XX 12", "1", formatRupiah(40000)}
-                },
+                new Object[][]{},
                 new Object[]{"ID Transaksi", "Tanggal/Waktu", "Nama Pelanggan",
                     "Nomor Polisi", "Total Layanan", "Total"}) {
             @Override
@@ -429,6 +433,8 @@ public class riwayattransaksi extends javax.swing.JFrame {
         sorterRiwayat = new TableRowSorter<>(modelRiwayat);
         tabelRiwayat.setRowSorter(sorterRiwayat);
 
+        muatRiwayat();
+
         tabelRiwayat.getSelectionModel().addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting()) {
                 perbaruiDipilih();
@@ -447,15 +453,9 @@ public class riwayattransaksi extends javax.swing.JFrame {
         btnCari.addActionListener(e -> terapkanFilter());
         btnReset.addActionListener(e -> resetFilter());
         btnDetail.addActionListener(e -> tampilkanDetail());
-        btnPesan.addActionListener(e -> {
-            new transaksi().setVisible(true);
-            dispose();
-        });
-        btnPelanggan.addActionListener(e -> {
-            new customer().setVisible(true);
-            dispose();
-        });
-        btnPaket.addActionListener(e -> tampilkanBelumTersedia("Paket Layanan"));
+        btnPesan.addActionListener(e -> bukaForm(new transaksi()));
+        btnPelanggan.addActionListener(e -> bukaForm(new customer()));
+        btnPaket.addActionListener(e -> bukaForm(new layanan()));
         btnRiwayat.addActionListener(e -> {
             lblTanggal.setText(tanggalIndonesia());
             lblJam.setText(jamIndonesia());
@@ -468,6 +468,35 @@ public class riwayattransaksi extends javax.swing.JFrame {
         }
 
         setLocationRelativeTo(null);
+    }
+
+    private void samakanUkuran(java.awt.Window window) {
+        window.setSize(this.getSize());
+        window.setLocationRelativeTo(this);
+    }
+
+    private void bukaForm(javax.swing.JFrame form) {
+        form.setSize(this.getSize());
+        form.setLocationRelativeTo(this);
+        form.setVisible(true);
+        dispose();
+    }
+
+    private void muatRiwayat() {
+        modelRiwayat.setRowCount(0);
+        SimpleDateFormat format = new SimpleDateFormat("dd/MM/yyyy HH.mm");
+
+        for (Object[] baris : transaksiController.getAllRiwayat()) {
+            Timestamp tanggal = (Timestamp) baris[1];
+            modelRiwayat.addRow(new Object[]{
+                String.valueOf(baris[0]),
+                format.format(tanggal) + " WIB",
+                baris[2],
+                baris[3],
+                baris[4],
+                formatRupiah(((Number) baris[5]).doubleValue())
+            });
+        }
     }
 
     private void terapkanFilter() {
@@ -547,6 +576,8 @@ public class riwayattransaksi extends javax.swing.JFrame {
         }
 
         int baris = tabelRiwayat.convertRowIndexToModel(barisTampil);
+        int idTransaksi = parseId(modelRiwayat.getValueAt(baris, 0));
+
         StringBuilder teks = new StringBuilder();
         teks.append("ID Transaksi    : ").append(modelRiwayat.getValueAt(baris, 0)).append('\n');
         teks.append("Tanggal/Waktu   : ").append(modelRiwayat.getValueAt(baris, 1)).append('\n');
@@ -554,6 +585,16 @@ public class riwayattransaksi extends javax.swing.JFrame {
         teks.append("Nomor Polisi    : ").append(modelRiwayat.getValueAt(baris, 3)).append('\n');
         teks.append("Total Layanan   : ").append(modelRiwayat.getValueAt(baris, 4)).append('\n');
         teks.append("Total           : ").append(modelRiwayat.getValueAt(baris, 5)).append('\n');
+
+        ArrayList<detailtransaksi> detail = detailController.getByTransaksi(idTransaksi);
+        if (!detail.isEmpty()) {
+            teks.append("\nRincian Layanan:\n");
+            for (detailtransaksi d : detail) {
+                teks.append("- ").append(d.getNamaPaket())
+                        .append(" x ").append(d.getJumlahPaket())
+                        .append(" = ").append(formatRupiah(d.getSubtotal())).append('\n');
+            }
+        }
 
         JOptionPane.showMessageDialog(this, teks.toString(),
                 "Detail Transaksi", JOptionPane.INFORMATION_MESSAGE);
@@ -566,14 +607,21 @@ public class riwayattransaksi extends javax.swing.JFrame {
         }
 
         int baris = tabelRiwayat.convertRowIndexToModel(barisTampil);
+        int idTransaksi = parseId(modelRiwayat.getValueAt(baris, 0));
+
+        ArrayList<detailtransaksi> detail = detailController.getByTransaksi(idTransaksi);
 
         StringBuilder isi = new StringBuilder();
-        isi.append("Nama      : Paket Cuci Bersih\n");
-        isi.append("Estimasi  : 45 - 50 menit\n");
-        isi.append("Deskripsi :\n");
-        isi.append("- Cuci eksterior mobil\n");
-        isi.append("- Bilas dan pengeringan\n");
-        isi.append("- Pembersihan ban\n");
+        if (detail.isEmpty()) {
+            isi.append("Tidak ada rincian layanan untuk transaksi ini.\n");
+        } else {
+            for (detailtransaksi d : detail) {
+                isi.append("Nama      : ").append(d.getNamaPaket()).append('\n');
+                isi.append("Jumlah    : ").append(d.getJumlahPaket()).append('\n');
+                isi.append("Subtotal  : ").append(formatRupiah(d.getSubtotal())).append('\n');
+                isi.append("--------------------------------\n");
+            }
+        }
 
         paneldetailpaket panel = new paneldetailpaket();
         panel.setIsi(isi.toString());
@@ -581,10 +629,10 @@ public class riwayattransaksi extends javax.swing.JFrame {
 
         javax.swing.JDialog dialog = new javax.swing.JDialog(this, "Detail Paket Layanan", true);
         dialog.setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
-        dialog.setResizable(false);
+        dialog.setResizable(true);
         dialog.getContentPane().add(panel);
         dialog.pack();
-        dialog.setLocationRelativeTo(this);
+        samakanUkuran(dialog);
         panel.setAksiTutup(e -> dialog.dispose());
         dialog.setVisible(true);
     }
@@ -620,6 +668,14 @@ public class riwayattransaksi extends javax.swing.JFrame {
     private static String nilaiField(javax.swing.JTextField field, String placeholder) {
         String teks = field.getText() == null ? "" : field.getText().trim();
         return teks.equals(placeholder) ? "" : teks;
+    }
+
+    private static int parseId(Object nilai) {
+        try {
+            return Integer.parseInt(String.valueOf(nilai));
+        } catch (NumberFormatException ex) {
+            return -1;
+        }
     }
 
     private static LocalDate parseTanggal(String teks) {

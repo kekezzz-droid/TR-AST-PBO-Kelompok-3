@@ -21,9 +21,24 @@ public class pelanggancontroller {
         return pelangganDAO.tambah(p);
     }
 
+    // CREATE - mengembalikan id pelanggan baru
+    public int tambahDanKembalikanId(pelanggan p) {
+        return pelangganDAO.tambahDanKembalikanId(p);
+    }
+
     // READ
     public ArrayList<pelanggan> getAll() {
         return pelangganDAO.getAll();
+    }
+
+    // READ - berdasarkan id
+    public pelanggan getById(int id) {
+        return pelangganDAO.getById(id);
+    }
+
+    // READ - berdasarkan nama
+    public pelanggan getByNama(String nama) {
+        return pelangganDAO.getByNama(nama);
     }
 
     // UPDATE

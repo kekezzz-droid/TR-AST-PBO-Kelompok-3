@@ -61,6 +61,31 @@ public class layananDAO {
         return data;
     }
 
+    // READ - berdasarkan id
+    public layanan getById(int id) {
+        String sql = "SELECT * FROM `Paket Layanan` WHERE idPktLyn=?";
+
+        try (PreparedStatement ps = getConnection().prepareStatement(sql)) {
+            ps.setInt(1, id);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    layanan p = new layanan();
+                    p.setIdPktLyn(rs.getInt("idPktLyn"));
+                    p.setNamaPaketLayanan(rs.getString("Nama Paket Layanan"));
+                    p.setEstimasi(rs.getInt("Estimasi"));
+                    p.setDeskripsi(rs.getString("Deskripsi"));
+                    p.setHarga(rs.getDouble("Harga"));
+                    return p;
+                }
+            }
+        } catch (SQLException e) {
+            System.out.println(e.getMessage());
+        }
+
+        return null;
+    }
+
     // UPDATE
     public boolean update(layanan p) {
         String sql = "UPDATE `Paket Layanan` SET "
@@ -108,6 +133,42 @@ public class layananDAO {
 
         try (PreparedStatement ps = getConnection().prepareStatement(sql)) {
             ps.setInt(1, limit);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    data.add(new Object[]{
+                        rs.getInt("idPktLyn"),
+                        rs.getString("Nama Paket Layanan"),
+                        rs.getInt("total_terjual"),
+                        rs.getDouble("total_pendapatan")
+                    });
+                }
+            }
+        } catch (SQLException e) {
+            System.out.println(e.getMessage());
+        }
+
+        return data;
+    }
+
+    // READ - layanan terlaris pada rentang tanggal tertentu
+    public ArrayList<Object[]> getLayananTerlaris(int limit, Timestamp awal, Timestamp akhir) {
+        ArrayList<Object[]> data = new ArrayList<>();
+        String sql = "SELECT pl.idPktLyn, pl.`Nama Paket Layanan`, "
+                + "SUM(dt.`Jumlah Paket`) AS total_terjual, "
+                + "SUM(dt.Subtotal) AS total_pendapatan "
+                + "FROM `Detail Transaksi` dt "
+                + "JOIN `Paket Layanan` pl ON dt.idPktLyn = pl.idPktLyn "
+                + "JOIN Transaksi t ON dt.idTransaksi = t.idTransaksi "
+                + "WHERE t.Tanggal >= ? AND t.Tanggal < ? "
+                + "GROUP BY pl.idPktLyn, pl.`Nama Paket Layanan` "
+                + "ORDER BY total_terjual DESC, total_pendapatan DESC "
+                + "LIMIT ?";
+
+        try (PreparedStatement ps = getConnection().prepareStatement(sql)) {
+            ps.setTimestamp(1, awal);
+            ps.setTimestamp(2, akhir);
+            ps.setInt(3, limit);
 
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {

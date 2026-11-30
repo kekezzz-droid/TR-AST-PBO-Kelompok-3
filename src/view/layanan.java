@@ -9,6 +9,7 @@ import java.text.DecimalFormatSymbols;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
@@ -19,6 +20,7 @@ import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableRowSorter;
+import Controller.layanancontroller;
 
 /**
  *
@@ -34,6 +36,8 @@ public class layanan extends javax.swing.JFrame {
     private final Map<String, String> deskripsiLayanan = new HashMap<>();
 
     private DefaultTableModel modelLayanan;
+    private final layanancontroller layananController = new layanancontroller();
+    private ArrayList<model.layanan> daftarLayanan = new ArrayList<>();
 
     /**
      * Creates new form layanan
@@ -84,7 +88,7 @@ public class layanan extends javax.swing.JFrame {
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setTitle("Car Wash - Paket Layanan");
-        setResizable(false);
+        setResizable(true);
 
         sidebar.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
 
@@ -341,12 +345,7 @@ public class layanan extends javax.swing.JFrame {
         pasangPlaceholder(txtCari, PLACEHOLDER_CARI);
 
         modelLayanan = new DefaultTableModel(
-                new Object[][]{
-                    {"1", "Paket Reguler", "20-30 menit", "Rp 60.000"},
-                    {"2", "Paket Premium", "40-60 menit", "Rp 60.000"},
-                    {"3", "Paket Ultimate", "40-60 menit", "Rp 100.000"},
-                    {"4", "Paket Berkila", "2.5 jam", "Rp 200.000"}
-                },
+                new Object[][]{},
                 new Object[]{"ID", "Nama Paket Layanan", "Estimasi", "Harga"}) {
             @Override
             public boolean isCellEditable(int baris, int kolom) {
@@ -354,17 +353,14 @@ public class layanan extends javax.swing.JFrame {
             }
         };
 
-        deskripsiLayanan.put("1", "Cuci bersih bagian luar dan dalam mobil");
-        deskripsiLayanan.put("2", "Cuci premium dengan wax dan poles ringan");
-        deskripsiLayanan.put("3", "Perawatan menyeluruh hingga interior mengkilap");
-        deskripsiLayanan.put("4", "Poles dan pelapisan pelindung cat mobil");
-
         tabelLayanan.setModel(modelLayanan);
         tabelLayanan.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
         tabelLayanan.getColumnModel().getColumn(0).setPreferredWidth(40);
         tabelLayanan.getColumnModel().getColumn(1).setPreferredWidth(200);
         tabelLayanan.getColumnModel().getColumn(2).setPreferredWidth(100);
         tabelLayanan.getColumnModel().getColumn(3).setPreferredWidth(120);
+
+        muatDataLayanan();
 
         final TableRowSorter<DefaultTableModel> sorter = new TableRowSorter<>(modelLayanan);
         tabelLayanan.setRowSorter(sorter);
@@ -397,19 +393,13 @@ public class layanan extends javax.swing.JFrame {
         btnBatal.addActionListener(e -> batalkanForm());
         btnEdit.addActionListener(e -> bukaDialogUbah());
         btnHapus.addActionListener(e -> hapusLayanan());
-        btnPesan.addActionListener(e -> {
-            new transaksi().setVisible(true);
-            dispose();
-        });
-        btnPelanggan.addActionListener(e -> {
-            new customer().setVisible(true);
-            dispose();
-        });
+        btnPesan.addActionListener(e -> bukaForm(new transaksi()));
+        btnPelanggan.addActionListener(e -> bukaForm(new customer()));
         btnPaket.addActionListener(e -> {
             lblTanggal.setText(tanggalIndonesia());
             lblJam.setText(jamIndonesia());
         });
-        btnRiwayat.addActionListener(e -> tampilkanBelumTersedia("Riwayat Transaksi"));
+        btnRiwayat.addActionListener(e -> bukaForm(new riwayattransaksi()));
 
         tabelLayanan.addMouseListener(new java.awt.event.MouseAdapter() {
             @Override
@@ -421,6 +411,35 @@ public class layanan extends javax.swing.JFrame {
         });
 
         setLocationRelativeTo(null);
+    }
+
+    private void samakanUkuran(java.awt.Window window) {
+        window.setSize(this.getSize());
+        window.setLocationRelativeTo(this);
+    }
+
+    private void bukaForm(javax.swing.JFrame form) {
+        form.setSize(this.getSize());
+        form.setLocationRelativeTo(this);
+        form.setVisible(true);
+        dispose();
+    }
+
+    private void muatDataLayanan() {
+        daftarLayanan = layananController.getAll();
+        modelLayanan.setRowCount(0);
+        deskripsiLayanan.clear();
+
+        for (model.layanan p : daftarLayanan) {
+            String id = String.valueOf(p.getIdPktLyn());
+            modelLayanan.addRow(new Object[]{
+                id,
+                p.getNamaPaketLayanan(),
+                p.getEstimasi() + " menit",
+                formatterRupiah.format(p.getHarga())
+            });
+            deskripsiLayanan.put(id, p.getDeskripsi() == null ? "" : p.getDeskripsi());
+        }
     }
 
     private void simpanLayanan() {
@@ -441,14 +460,20 @@ public class layanan extends javax.swing.JFrame {
             return;
         }
 
-        String hargaTampil = formatHarga(harga);
+        model.layanan layananBaru = new model.layanan();
+        layananBaru.setNamaPaketLayanan(nama);
+        layananBaru.setEstimasi(parseEstimasi(estimasi));
+        layananBaru.setDeskripsi(deskripsi);
+        layananBaru.setHarga(parseRupiah(harga));
 
-        int id = idBerikutnya();
-        modelLayanan.addRow(new Object[]{
-            String.valueOf(id), nama, estimasi, hargaTampil
-        });
-        deskripsiLayanan.put(String.valueOf(id), deskripsi);
+        if (!layananController.tambah(layananBaru)) {
+            JOptionPane.showMessageDialog(this,
+                    "Data layanan gagal disimpan ke database.",
+                    "Kesalahan", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
 
+        muatDataLayanan();
         bersihkanForm();
     }
 
@@ -474,7 +499,7 @@ public class layanan extends javax.swing.JFrame {
     private boolean konfirmasi(String pesan, String keterangan) {
         konfirmasilayanan dialog = new konfirmasilayanan(this, true);
         dialog.setPesan(pesan, keterangan);
-        dialog.setLocationRelativeTo(this);
+        samakanUkuran(dialog);
         dialog.setVisible(true);
         return dialog.isDisetujui();
     }
@@ -489,7 +514,8 @@ public class layanan extends javax.swing.JFrame {
         }
 
         int baris = tabelLayanan.convertRowIndexToModel(barisTampil);
-        String id = String.valueOf(modelLayanan.getValueAt(baris, 0));
+        int idLayanan = parseId(modelLayanan.getValueAt(baris, 0));
+        String id = String.valueOf(idLayanan);
 
         panelubahlayanan panel = new panelubahlayanan();
         panel.setData(
@@ -500,10 +526,10 @@ public class layanan extends javax.swing.JFrame {
 
         javax.swing.JDialog dialog = new javax.swing.JDialog(this, "Ubah Data Paket Layanan", true);
         dialog.setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
-        dialog.setResizable(false);
+        dialog.setResizable(true);
         dialog.getContentPane().add(panel);
         dialog.pack();
-        dialog.setLocationRelativeTo(this);
+        samakanUkuran(dialog);
 
         panel.setAksiSimpan(e -> {
             String namaBaru = panel.getNamaPaketLayanan();
@@ -516,10 +542,21 @@ public class layanan extends javax.swing.JFrame {
                 return;
             }
 
-            modelLayanan.setValueAt(namaBaru, baris, 1);
-            modelLayanan.setValueAt(panel.getEstimasi(), baris, 2);
-            modelLayanan.setValueAt(formatHarga(hargaBaru), baris, 3);
-            deskripsiLayanan.put(id, panel.getDeskripsi());
+            model.layanan dataBaru = new model.layanan();
+            dataBaru.setIdPktLyn(idLayanan);
+            dataBaru.setNamaPaketLayanan(namaBaru);
+            dataBaru.setEstimasi(parseEstimasi(panel.getEstimasi()));
+            dataBaru.setDeskripsi(panel.getDeskripsi());
+            dataBaru.setHarga(parseRupiah(hargaBaru));
+
+            if (!layananController.update(dataBaru)) {
+                JOptionPane.showMessageDialog(dialog,
+                        "Data layanan gagal diubah.",
+                        "Kesalahan", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+
+            muatDataLayanan();
             dialog.dispose();
         });
 
@@ -551,10 +588,10 @@ public class layanan extends javax.swing.JFrame {
 
         javax.swing.JDialog dialog = new javax.swing.JDialog(this, "Detail Paket Layanan", true);
         dialog.setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
-        dialog.setResizable(false);
+        dialog.setResizable(true);
         dialog.getContentPane().add(panel);
         dialog.pack();
-        dialog.setLocationRelativeTo(this);
+        samakanUkuran(dialog);
 
         panel.setAksiTutup(e -> dialog.dispose());
         dialog.setVisible(true);
@@ -572,16 +609,23 @@ public class layanan extends javax.swing.JFrame {
         panelhapuslayanan panel = new panelhapuslayanan();
         javax.swing.JDialog dialog = new javax.swing.JDialog(this, "Hapus Data Paket Layanan", true);
         dialog.setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
-        dialog.setResizable(false);
+        dialog.setResizable(true);
         dialog.getContentPane().add(panel);
         dialog.pack();
-        dialog.setLocationRelativeTo(this);
+        samakanUkuran(dialog);
 
         panel.setAksiIya(e -> {
             int baris = tabelLayanan.convertRowIndexToModel(barisTampil);
-            String id = String.valueOf(modelLayanan.getValueAt(baris, 0));
-            modelLayanan.removeRow(baris);
-            deskripsiLayanan.remove(id);
+            int idLayanan = parseId(modelLayanan.getValueAt(baris, 0));
+
+            if (!layananController.hapus(idLayanan)) {
+                JOptionPane.showMessageDialog(dialog,
+                        "Data layanan gagal dihapus. Pastikan layanan tidak dipakai pada transaksi.",
+                        "Kesalahan", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+
+            muatDataLayanan();
             dialog.dispose();
         });
 
@@ -607,6 +651,31 @@ public class layanan extends javax.swing.JFrame {
             }
         }
         return maks + 1;
+    }
+
+    private static int parseId(Object nilai) {
+        try {
+            return Integer.parseInt(String.valueOf(nilai));
+        } catch (NumberFormatException ex) {
+            return -1;
+        }
+    }
+
+    private static int parseEstimasi(String teks) {
+        if (teks == null) {
+            return 0;
+        }
+
+        String angka = teks.replaceAll("[^0-9]", "");
+        if (angka.isEmpty()) {
+            return 0;
+        }
+
+        try {
+            return Integer.parseInt(angka);
+        } catch (NumberFormatException ex) {
+            return 0;
+        }
     }
 
     private String formatHarga(String teks) {

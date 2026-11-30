@@ -20,6 +20,11 @@ public class layananterlariscontroller {
         return layananDAO.getLayananTerlaris(limit);
     }
 
+    // READ - Mendapatkan layanan terlaris pada rentang tanggal tertentu
+    public ArrayList<Object[]> getLayananTerlaris(int limit, java.sql.Timestamp awal, java.sql.Timestamp akhir) {
+        return layananDAO.getLayananTerlaris(limit, awal, akhir);
+    }
+
     // READ - Mendapatkan layanan terlaris (satu)
     public Object[] getLayananTerlarisSatu() {
         return layananDAO.getLayananTerlarisSatu();

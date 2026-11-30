@@ -39,7 +39,7 @@ public class konfirmasipembayaran extends javax.swing.JDialog {
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setTitle("Konfirmasi Pembayaran");
-        setResizable(false);
+        setResizable(true);
 
         lblPesan1.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         lblPesan1.setText("Periksa kembali total belanja!");

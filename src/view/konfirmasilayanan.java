@@ -39,7 +39,7 @@ public class konfirmasilayanan extends javax.swing.JDialog {
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setTitle("Konfirmasi");
-        setResizable(false);
+        setResizable(true);
 
         lblPesan.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         lblPesan.setText("Apakah Anda ingin membatalkan data layanan baru?");

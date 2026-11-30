@@ -5,6 +5,7 @@
 package Controller;
 
 import DAO.transaksiDAO;
+import model.detailtransaksi;
 import model.transaksi;
 import java.util.ArrayList;
 
@@ -21,9 +22,19 @@ public class transaksicontroller {
         return transaksiDAO.tambah(t);
     }
 
+    // CREATE - menyimpan transaksi beserta detail layanan
+    public int simpanTransaksi(transaksi t, ArrayList<detailtransaksi> detail) {
+        return transaksiDAO.simpanTransaksi(t, detail);
+    }
+
     // READ
     public ArrayList<transaksi> getAll() {
         return transaksiDAO.getAll();
+    }
+
+    // READ - riwayat transaksi lengkap
+    public ArrayList<Object[]> getAllRiwayat() {
+        return transaksiDAO.getAllRiwayat();
     }
 
     // UPDATE

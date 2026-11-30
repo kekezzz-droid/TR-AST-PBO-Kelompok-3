@@ -4,11 +4,13 @@
  */
 package view;
 
+import java.sql.Timestamp;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.Locale;
 import java.util.regex.Pattern;
 import javax.swing.JOptionPane;
@@ -18,6 +20,11 @@ import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableRowSorter;
+import Controller.layanancontroller;
+import Controller.pelanggancontroller;
+import Controller.transaksicontroller;
+import model.detailtransaksi;
+import model.pelanggan;
 
 /**
  *
@@ -36,6 +43,11 @@ public class transaksi extends javax.swing.JFrame {
 
     private DefaultTableModel modelLayanan;
     private DefaultTableModel modelPesanan;
+    private final layanancontroller layananController = new layanancontroller();
+    private final pelanggancontroller pelangganController = new pelanggancontroller();
+    private final transaksicontroller transaksiController = new transaksicontroller();
+    private ArrayList<model.layanan> daftarLayanan = new ArrayList<>();
+    private pelanggan pelangganTerpilih;
 
     /**
      * Creates new form transaksi
@@ -104,7 +116,7 @@ public class transaksi extends javax.swing.JFrame {
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setTitle("Car Wash - Pesan Sekarang");
-        setResizable(false);
+        setResizable(true);
 
         sidebar.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
 
@@ -517,12 +529,7 @@ public class transaksi extends javax.swing.JFrame {
         cmbPembayaran.setSelectedItem("Tunai");
 
         modelLayanan = new DefaultTableModel(
-                new Object[][]{
-                    {"Paket Cuci Bersih", "30 Menit", "Rp 60.000", "+ Pesanan"},
-                    {"Paket Cuci Salju", "45 Menit", "Rp 75.000", "+ Pesanan"},
-                    {"Paket Salon Mobil", "120 Menit", "Rp 150.000", "+ Pesanan"},
-                    {"Paket Cuci Mesin", "60 Menit", "Rp 100.000", "+ Pesanan"}
-                },
+                new Object[][]{},
                 new Object[]{"Nama Paket Layanan", "Estimasi", "Harga", "Pesan"}) {
             @Override
             public boolean isCellEditable(int baris, int kolom) {
@@ -535,6 +542,8 @@ public class transaksi extends javax.swing.JFrame {
         tabelLayanan.getColumnModel().getColumn(1).setPreferredWidth(70);
         tabelLayanan.getColumnModel().getColumn(2).setPreferredWidth(80);
         tabelLayanan.getColumnModel().getColumn(3).setPreferredWidth(80);
+
+        muatDataLayanan();
 
         final TableRowSorter<DefaultTableModel> sorterLayanan = new TableRowSorter<>(modelLayanan);
         tabelLayanan.setRowSorter(sorterLayanan);
@@ -629,15 +638,9 @@ public class transaksi extends javax.swing.JFrame {
             lblTanggal.setText(tanggalIndonesia());
             lblJam.setText(jamIndonesia());
         });
-        btnPelanggan.addActionListener(e -> {
-            new customer().setVisible(true);
-            dispose();
-        });
-        btnPaket.addActionListener(e -> tampilkanBelumTersedia("Paket Layanan"));
-        btnRiwayat.addActionListener(e -> {
-            new riwayattransaksi().setVisible(true);
-            dispose();
-        });
+        btnPelanggan.addActionListener(e -> bukaForm(new customer()));
+        btnPaket.addActionListener(e -> bukaForm(new layanan()));
+        btnRiwayat.addActionListener(e -> bukaForm(new riwayattransaksi()));
 
         tabelLayanan.addMouseListener(new java.awt.event.MouseAdapter() {
             @Override
@@ -652,6 +655,41 @@ public class transaksi extends javax.swing.JFrame {
         setLocationRelativeTo(null);
     }
 
+    private void samakanUkuran(java.awt.Window window) {
+        window.setSize(this.getSize());
+        window.setLocationRelativeTo(this);
+    }
+
+    private void bukaForm(javax.swing.JFrame form) {
+        form.setSize(this.getSize());
+        form.setLocationRelativeTo(this);
+        form.setVisible(true);
+        dispose();
+    }
+
+    private void muatDataLayanan() {
+        daftarLayanan = layananController.getAll();
+        modelLayanan.setRowCount(0);
+
+        for (model.layanan p : daftarLayanan) {
+            modelLayanan.addRow(new Object[]{
+                p.getNamaPaketLayanan(),
+                p.getEstimasi() + " Menit",
+                formatRupiah(p.getHarga()),
+                "+ Pesanan"
+            });
+        }
+    }
+
+    private model.layanan cariLayanan(String nama) {
+        for (model.layanan p : daftarLayanan) {
+            if (p.getNamaPaketLayanan().equalsIgnoreCase(nama)) {
+                return p;
+            }
+        }
+        return null;
+    }
+
     private void tambahKePesanan() {
         if (tabelLayanan.getRowCount() == 0) {
             return;
@@ -664,7 +702,14 @@ public class transaksi extends javax.swing.JFrame {
         int baris = tabelLayanan.convertRowIndexToModel(barisTampil);
 
         String nama = String.valueOf(modelLayanan.getValueAt(baris, 0));
-        double harga = parseRupiah(String.valueOf(modelLayanan.getValueAt(baris, 2)));
+        model.layanan paket = cariLayanan(nama);
+        if (paket == null) {
+            JOptionPane.showMessageDialog(this,
+                    "Data paket layanan tidak ditemukan.",
+                    "Kesalahan", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        double harga = paket.getHarga();
 
         for (int i = 0; i < modelPesanan.getRowCount(); i++) {
             if (nama.equals(String.valueOf(modelPesanan.getValueAt(i, 0)))) {
@@ -684,10 +729,10 @@ public class transaksi extends javax.swing.JFrame {
         panelpelangganbaru formPelanggan = new panelpelangganbaru();
         javax.swing.JDialog dialog = new javax.swing.JDialog(this, "Tambah Pelanggan Baru", true);
         dialog.setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
-        dialog.setResizable(false);
+        dialog.setResizable(true);
         dialog.getContentPane().add(formPelanggan);
         dialog.pack();
-        dialog.setLocationRelativeTo(this);
+        samakanUkuran(dialog);
 
         dialog.addWindowListener(new java.awt.event.WindowAdapter() {
             @Override
@@ -707,6 +752,21 @@ public class transaksi extends javax.swing.JFrame {
                 return;
             }
 
+            pelanggan dataBaru = new pelanggan();
+            dataBaru.setNama(nama);
+            dataBaru.setNoTlp(telepon);
+            dataBaru.setAlamat(formPelanggan.getAlamat());
+
+            int id = pelangganController.tambahDanKembalikanId(dataBaru);
+            if (id <= 0) {
+                JOptionPane.showMessageDialog(dialog,
+                        "Data pelanggan gagal disimpan ke database.",
+                        "Kesalahan", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+
+            dataBaru.setIdPelanggan(id);
+            pelangganTerpilih = dataBaru;
             txtNamaPelanggan.setText(nama);
             dialog.dispose();
         });
@@ -761,7 +821,7 @@ public class transaksi extends javax.swing.JFrame {
 
         if ("QRIS".equals(String.valueOf(cmbPembayaran.getSelectedItem()))) {
             scanqris scan = new scanqris(this, true);
-            scan.setLocationRelativeTo(this);
+            samakanUkuran(scan);
             scan.setVisible(true);
 
             if (!scan.isDisetujui()) {
@@ -769,7 +829,7 @@ public class transaksi extends javax.swing.JFrame {
             }
 
             konfirmasipembayaran konfirmasi = new konfirmasipembayaran(this, true);
-            konfirmasi.setLocationRelativeTo(this);
+            samakanUkuran(konfirmasi);
             konfirmasi.setVisible(true);
 
             if (!konfirmasi.isDisetujui()) {
@@ -777,11 +837,90 @@ public class transaksi extends javax.swing.JFrame {
             }
         }
 
+        String namaPelanggan = nilaiField(txtNamaPelanggan, PLACEHOLDER_NAMA_PELANGGAN);
+        if (namaPelanggan.isEmpty()) {
+            JOptionPane.showMessageDialog(this,
+                    "Nama pelanggan harus diisi.",
+                    "Peringatan", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        pelanggan pembeli = siapkanPelanggan(namaPelanggan);
+        if (pembeli == null) {
+            return;
+        }
+
+        ArrayList<detailtransaksi> detail = new ArrayList<>();
+        for (int i = 0; i < modelPesanan.getRowCount(); i++) {
+            String namaPaket = String.valueOf(modelPesanan.getValueAt(i, 0));
+            model.layanan paket = cariLayanan(namaPaket);
+            if (paket == null) {
+                JOptionPane.showMessageDialog(this,
+                        "Data paket layanan \"" + namaPaket + "\" tidak ditemukan.",
+                        "Kesalahan", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+
+            detailtransaksi d = new detailtransaksi();
+            d.setIdPktLyn(paket.getIdPktLyn());
+            d.setNamaPaket(namaPaket);
+            d.setJumlahPaket(Integer.parseInt(String.valueOf(modelPesanan.getValueAt(i, 1))));
+            d.setSubtotal(parseRupiah(String.valueOf(modelPesanan.getValueAt(i, 3))));
+            detail.add(d);
+        }
+
+        String nomorPolisi = nilaiField(txtNomorPolisi, PLACEHOLDER_NOMOR_POLISI);
+
+        model.transaksi dataTransaksi = new model.transaksi();
+        dataTransaksi.setIdPelanggan(pembeli.getIdPelanggan());
+        dataTransaksi.setTanggal(new Timestamp(System.currentTimeMillis()));
+        dataTransaksi.setTotal(total);
+        dataTransaksi.setStatusPembayaran("Lunas");
+        dataTransaksi.setStatusPengerjaan("Menunggu");
+        dataTransaksi.setCatatan(txtCatatanTambahan.getText().trim());
+        dataTransaksi.setNomorPolisiMobil(nomorPolisi.isEmpty() ? "-" : nomorPolisi.toUpperCase());
+
+        int idTransaksi = transaksiController.simpanTransaksi(dataTransaksi, detail);
+        if (idTransaksi <= 0) {
+            JOptionPane.showMessageDialog(this,
+                    "Transaksi gagal disimpan ke database.",
+                    "Kesalahan", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        dataTransaksi.setIdTransaksi(idTransaksi);
         tampilkanStrukPenjualan(total, bayar);
 
         modelPesanan.setRowCount(0);
         txtBayar.setText("");
         perbaruiRingkasan();
+    }
+
+    private pelanggan siapkanPelanggan(String nama) {
+        if (pelangganTerpilih != null
+                && pelangganTerpilih.getNama().equalsIgnoreCase(nama)) {
+            return pelangganTerpilih;
+        }
+
+        pelanggan data = pelangganController.getByNama(nama);
+        if (data == null) {
+            data = new pelanggan();
+            data.setNama(nama);
+            data.setNoTlp("-");
+            data.setAlamat("-");
+
+            int id = pelangganController.tambahDanKembalikanId(data);
+            if (id <= 0) {
+                JOptionPane.showMessageDialog(this,
+                        "Data pelanggan gagal disimpan ke database.",
+                        "Kesalahan", JOptionPane.ERROR_MESSAGE);
+                return null;
+            }
+            data.setIdPelanggan(id);
+        }
+
+        pelangganTerpilih = data;
+        return data;
     }
 
     private void tampilkanStrukPenjualan(double total, double bayar) {
@@ -790,10 +929,10 @@ public class transaksi extends javax.swing.JFrame {
 
         javax.swing.JDialog dialog = new javax.swing.JDialog(this, "Struk Pembayaran", true);
         dialog.setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
-        dialog.setResizable(false);
+        dialog.setResizable(true);
         dialog.getContentPane().add(panel);
         dialog.pack();
-        dialog.setLocationRelativeTo(this);
+        samakanUkuran(dialog);
         panel.setAksiCetak(e -> dialog.dispose());
         dialog.setVisible(true);
     }
