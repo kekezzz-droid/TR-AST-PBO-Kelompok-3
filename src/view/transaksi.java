@@ -4,42 +4,22 @@
  */
 package view;
 
-import java.awt.BasicStroke;
-import java.awt.Color;
-import java.awt.Component;
-import java.awt.Font;
-import java.awt.FontMetrics;
-import java.awt.Graphics;
-import java.awt.Graphics2D;
-import java.awt.Insets;
-import java.awt.RenderingHints;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
-import java.text.NumberFormat;
+import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 import java.util.regex.Pattern;
-import javax.swing.BorderFactory;
-import javax.swing.Icon;
-import javax.swing.JLabel;
 import javax.swing.JOptionPane;
-import javax.swing.JTable;
-import javax.swing.JTextField;
+import javax.swing.ListSelectionModel;
 import javax.swing.RowFilter;
-import javax.swing.SwingConstants;
-import javax.swing.border.EmptyBorder;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
-import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
-import javax.swing.table.JTableHeader;
-import javax.swing.table.TableCellRenderer;
 import javax.swing.table.TableRowSorter;
 
 /**
- * Tampilan transaksi (Pesan Sekarang) untuk aplikasi Car Wash.
  *
  * @author LENOVO
  */
@@ -47,20 +27,13 @@ public class transaksi extends javax.swing.JFrame {
 
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(transaksi.class.getName());
 
-    // ===================== Warna & Font =====================
-    private static final Color WARNA_TEKS = new Color(0x333333);
-    private static final Color WARNA_GARIS = new Color(0xBDBDBD);
-    private static final Color WARNA_ABU = new Color(0x9E9E9E);
-    private static final Color WARNA_SELEKSI = new Color(0xD6E6F5);
-    private static final Color WARNA_MERAH = new Color(0xC0392B);
+    private static final String PLACEHOLDER_NAMA_PELANGGAN = "Cari Nama Pelanggan...";
+    private static final String PLACEHOLDER_NOMOR_POLISI = "Masukkan Nomor Polisi...";
+    private static final String PLACEHOLDER_CARI_PAKET = "Cari Nama Paket Layanan...";
+    private static final double BIAYA_TAMBAHAN = 10000.0;
 
-    private static final Font FONT_UTAMA = new Font("Segoe UI", Font.PLAIN, 12);
-    private static final Font FONT_TABEL = new Font("Segoe UI", Font.PLAIN, 11);
-    private static final Font FONT_HEADER = new Font("Segoe UI", Font.BOLD, 11);
+    private final DecimalFormat formatterRupiah = buatFormatRupiah();
 
-    private static final NumberFormat FORMAT_ANGKA = NumberFormat.getNumberInstance(Locale.forLanguageTag("id-ID"));
-
-    // ===================== Model (bukan komponen form) =====================
     private DefaultTableModel modelLayanan;
     private DefaultTableModel modelPesanan;
 
@@ -82,420 +55,473 @@ public class transaksi extends javax.swing.JFrame {
     private void initComponents() {
 
         panelUtama = new javax.swing.JPanel();
-        sidebar = new view.RoundedPanel();
-        logoIkon = new javax.swing.JLabel();
-        logoTeks = new javax.swing.JLabel();
+        sidebar = new javax.swing.JPanel();
+        lblLogo = new javax.swing.JLabel();
         lblTanggal = new javax.swing.JLabel();
         lblJam = new javax.swing.JLabel();
         garis = new javax.swing.JSeparator();
-        btnPesan = new view.RoundedButton();
-        btnPelanggan = new view.RoundedButton();
-        btnPaket = new view.RoundedButton();
-        btnRiwayat = new view.RoundedButton();
+        btnPesan = new javax.swing.JButton();
+        btnPelanggan = new javax.swing.JButton();
+        btnPaket = new javax.swing.JButton();
+        btnRiwayat = new javax.swing.JButton();
+        content = new javax.swing.JPanel();
         lblJudul = new javax.swing.JLabel();
-        panelPelanggan = new view.SectionPanel();
+        panelPelanggan = new javax.swing.JPanel();
         lblNamaPelanggan = new javax.swing.JLabel();
-        txtNamaPelanggan = new view.PlaceholderTextField();
-        btnPelangganBaru = new view.RoundedButton();
-        panelKendaraan = new view.SectionPanel();
+        txtNamaPelanggan = new javax.swing.JTextField();
+        btnPelangganBaru = new javax.swing.JButton();
+        panelKendaraan = new javax.swing.JPanel();
         lblNomorPolisi = new javax.swing.JLabel();
-        txtNomorPolisi = new view.PlaceholderTextField();
-        cmbKategori = new javax.swing.JComboBox<>();
-        panelPaket = new view.SectionPanel();
+        txtNomorPolisi = new javax.swing.JTextField();
+        lblKategori = new javax.swing.JLabel();
+        cmbKategori = new javax.swing.JComboBox();
+        panelPaket = new javax.swing.JPanel();
         lblNamaPaket = new javax.swing.JLabel();
-        txtCariPaket = new view.PlaceholderTextField();
+        txtCariPaket = new javax.swing.JTextField();
+        btnTambahPesanan = new javax.swing.JButton();
         scrollLayanan = new javax.swing.JScrollPane();
         tabelLayanan = new javax.swing.JTable();
-        panelPesanan = new view.SectionPanel();
+        panelPesanan = new javax.swing.JPanel();
         scrollPesanan = new javax.swing.JScrollPane();
         tabelPesanan = new javax.swing.JTable();
-        lblKategoriNama = new javax.swing.JLabel();
-        lblBiayaKategori = new javax.swing.JLabel();
+        lblCatatanMobil = new javax.swing.JLabel();
+        lblBiayaTambahan = new javax.swing.JLabel();
         lblNomorPolisiPesanan = new javax.swing.JLabel();
-        lblNomorPesanan = new javax.swing.JLabel();
-        lblCatatan = new javax.swing.JLabel();
-        txtCatatan = new view.PlaceholderTextField();
-        lblPembayaran = new javax.swing.JLabel();
-        cmbPembayaran = new javax.swing.JComboBox<>();
-        lblBayarInput = new javax.swing.JLabel();
-        txtBayar = new javax.swing.JTextField();
-        lblTotalTeks = new javax.swing.JLabel();
-        lblTotal = new javax.swing.JLabel();
-        lblBayarTeks = new javax.swing.JLabel();
+        lblNomorPolisiNilai = new javax.swing.JLabel();
+        lblCatatanTambahan = new javax.swing.JLabel();
+        txtCatatanTambahan = new javax.swing.JTextField();
+        lblJenisPembayaran = new javax.swing.JLabel();
+        cmbPembayaran = new javax.swing.JComboBox();
         lblBayar = new javax.swing.JLabel();
-        lblKembalianTeks = new javax.swing.JLabel();
-        lblKembalian = new javax.swing.JLabel();
-        btnBayar = new view.RoundedButton();
+        txtBayar = new javax.swing.JTextField();
+        lblTotalJudul = new javax.swing.JLabel();
+        lblTotalNilai = new javax.swing.JLabel();
+        lblBayarJudul = new javax.swing.JLabel();
+        lblBayarNilai = new javax.swing.JLabel();
+        lblKembalianJudul = new javax.swing.JLabel();
+        lblKembalianNilai = new javax.swing.JLabel();
+        btnBayar = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setTitle("Car Wash - Pesan Sekarang");
         setResizable(false);
 
-        panelUtama.setBackground(new java.awt.Color(239, 239, 239));
-        panelUtama.setLayout(null);
+        sidebar.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
 
-        sidebar.setBackground(new java.awt.Color(255, 255, 255));
-        sidebar.setRadius(24);
-        sidebar.setLayout(null);
+        lblLogo.setText("Car Wash");
 
-        logoTeks.setFont(new java.awt.Font("Segoe UI", 1, 20));
-        logoTeks.setForeground(new java.awt.Color(51, 51, 51));
-        logoTeks.setText("Car Wash");
-
-        lblTanggal.setFont(new java.awt.Font("Segoe UI", 0, 12));
-        lblTanggal.setForeground(new java.awt.Color(51, 51, 51));
         lblTanggal.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         lblTanggal.setText("Senin, 16 November 2026");
 
-        lblJam.setFont(new java.awt.Font("Segoe UI", 0, 12));
-        lblJam.setForeground(new java.awt.Color(51, 51, 51));
         lblJam.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         lblJam.setText("12.00 WIB");
 
-        garis.setForeground(new java.awt.Color(201, 201, 201));
-
-        btnPesan.setFont(new java.awt.Font("Segoe UI", 1, 13));
-        btnPesan.setForeground(new java.awt.Color(51, 51, 51));
-        btnPesan.setRadius(16);
         btnPesan.setText("Pesan Sekarang");
-        btnPesan.setWarnaGaris(new java.awt.Color(90, 143, 199));
-        btnPesan.setWarnaIsi(new java.awt.Color(127, 178, 229));
 
-        btnPelanggan.setFont(new java.awt.Font("Segoe UI", 0, 13));
-        btnPelanggan.setForeground(new java.awt.Color(51, 51, 51));
-        btnPelanggan.setRadius(16);
         btnPelanggan.setText("Pelanggan");
-        btnPelanggan.setWarnaGaris(new java.awt.Color(189, 189, 189));
-        btnPelanggan.setWarnaIsi(new java.awt.Color(255, 255, 255));
 
-        btnPaket.setFont(new java.awt.Font("Segoe UI", 0, 13));
-        btnPaket.setForeground(new java.awt.Color(51, 51, 51));
-        btnPaket.setRadius(16);
         btnPaket.setText("Paket Layanan");
-        btnPaket.setWarnaGaris(new java.awt.Color(189, 189, 189));
-        btnPaket.setWarnaIsi(new java.awt.Color(255, 255, 255));
 
-        btnRiwayat.setFont(new java.awt.Font("Segoe UI", 0, 13));
-        btnRiwayat.setForeground(new java.awt.Color(51, 51, 51));
-        btnRiwayat.setRadius(16);
         btnRiwayat.setText("Riwayat Transaksi");
-        btnRiwayat.setWarnaGaris(new java.awt.Color(189, 189, 189));
-        btnRiwayat.setWarnaIsi(new java.awt.Color(255, 255, 255));
 
-        sidebar.add(logoIkon);
-        logoIkon.setBounds(16, 18, 28, 28);
+        javax.swing.GroupLayout sidebarLayout = new javax.swing.GroupLayout(sidebar);
+        sidebar.setLayout(sidebarLayout);
+        sidebarLayout.setHorizontalGroup(
+            sidebarLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(sidebarLayout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(sidebarLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(lblLogo, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(lblTanggal, javax.swing.GroupLayout.DEFAULT_SIZE, 186, Short.MAX_VALUE)
+                    .addComponent(lblJam, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(garis)
+                    .addComponent(btnPesan, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(btnPelanggan, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(btnPaket, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(btnRiwayat, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addContainerGap())
+        );
+        sidebarLayout.setVerticalGroup(
+            sidebarLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(sidebarLayout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(lblLogo)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(lblTanggal)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(lblJam)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(garis, javax.swing.GroupLayout.PREFERRED_SIZE, 10, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(btnPesan, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(btnPelanggan, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(btnPaket, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(btnRiwayat, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+        );
 
-        sidebar.add(logoTeks);
-        logoTeks.setBounds(50, 16, 130, 32);
-
-        sidebar.add(lblTanggal);
-        lblTanggal.setBounds(8, 92, 184, 18);
-
-        sidebar.add(lblJam);
-        lblJam.setBounds(8, 112, 184, 18);
-
-        sidebar.add(garis);
-        garis.setBounds(15, 145, 170, 2);
-
-        sidebar.add(btnPesan);
-        btnPesan.setBounds(15, 180, 170, 44);
-
-        sidebar.add(btnPelanggan);
-        btnPelanggan.setBounds(15, 235, 170, 44);
-
-        sidebar.add(btnPaket);
-        btnPaket.setBounds(15, 290, 170, 44);
-
-        sidebar.add(btnRiwayat);
-        btnRiwayat.setBounds(15, 345, 170, 44);
-
-        panelUtama.add(sidebar);
-        sidebar.setBounds(15, 12, 200, 648);
-
-        lblJudul.setFont(new java.awt.Font("Segoe UI", 1, 24));
-        lblJudul.setForeground(new java.awt.Color(51, 51, 51));
         lblJudul.setText("Pesan Sekarang");
 
-        panelUtama.add(lblJudul);
-        lblJudul.setBounds(240, 28, 400, 36);
+        panelPelanggan.setBorder(javax.swing.BorderFactory.createTitledBorder("Pelanggan"));
 
-        panelPelanggan.setBackground(new java.awt.Color(255, 255, 255));
-        panelPelanggan.setJudul("Pelanggan");
-        panelPelanggan.setRadius(22);
-        panelPelanggan.setLayout(null);
-
-        lblNamaPelanggan.setFont(new java.awt.Font("Segoe UI", 0, 12));
-        lblNamaPelanggan.setForeground(new java.awt.Color(51, 51, 51));
         lblNamaPelanggan.setText("Nama Pelanggan");
 
-        panelPelanggan.add(lblNamaPelanggan);
-        lblNamaPelanggan.setBounds(15, 28, 220, 18);
+        txtNamaPelanggan.setText("Cari Nama Pelanggan...");
 
-        txtNamaPelanggan.setFont(new java.awt.Font("Segoe UI", 0, 12));
-        txtNamaPelanggan.setPlaceholder("Cari Nama Pelanggan...");
-
-        panelPelanggan.add(txtNamaPelanggan);
-        txtNamaPelanggan.setBounds(15, 50, 230, 30);
-
-        btnPelangganBaru.setFont(new java.awt.Font("Segoe UI", 0, 11));
-        btnPelangganBaru.setForeground(new java.awt.Color(51, 51, 51));
-        btnPelangganBaru.setRadius(12);
         btnPelangganBaru.setText("Pelanggan Baru");
-        btnPelangganBaru.setWarnaGaris(new java.awt.Color(189, 189, 189));
-        btnPelangganBaru.setWarnaIsi(new java.awt.Color(255, 255, 255));
 
-        panelPelanggan.add(btnPelangganBaru);
-        btnPelangganBaru.setBounds(255, 50, 125, 30);
+        javax.swing.GroupLayout panelPelangganLayout = new javax.swing.GroupLayout(panelPelanggan);
+        panelPelanggan.setLayout(panelPelangganLayout);
+        panelPelangganLayout.setHorizontalGroup(
+            panelPelangganLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(panelPelangganLayout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(panelPelangganLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(lblNamaPelanggan)
+                    .addGroup(panelPelangganLayout.createSequentialGroup()
+                        .addComponent(txtNamaPelanggan)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(btnPelangganBaru, javax.swing.GroupLayout.PREFERRED_SIZE, 140, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addContainerGap())
+        );
+        panelPelangganLayout.setVerticalGroup(
+            panelPelangganLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(panelPelangganLayout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(lblNamaPelanggan)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(panelPelangganLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(txtNamaPelanggan, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnPelangganBaru))
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+        );
 
-        panelUtama.add(panelPelanggan);
-        panelPelanggan.setBounds(240, 82, 395, 122);
+        panelKendaraan.setBorder(javax.swing.BorderFactory.createTitledBorder("Kendaraan"));
 
-        panelKendaraan.setBackground(new java.awt.Color(255, 255, 255));
-        panelKendaraan.setJudul("Kendaraan");
-        panelKendaraan.setRadius(22);
-        panelKendaraan.setLayout(null);
-
-        lblNomorPolisi.setFont(new java.awt.Font("Segoe UI", 0, 12));
-        lblNomorPolisi.setForeground(new java.awt.Color(51, 51, 51));
         lblNomorPolisi.setText("Nomor Polisi");
 
-        panelKendaraan.add(lblNomorPolisi);
-        lblNomorPolisi.setBounds(15, 28, 220, 18);
+        txtNomorPolisi.setText("Masukkan Nomor Polisi...");
 
-        txtNomorPolisi.setFont(new java.awt.Font("Segoe UI", 0, 12));
-        txtNomorPolisi.setPlaceholder("Masukkan Nomor Polisi");
+        lblKategori.setText("Kategori");
 
-        panelKendaraan.add(txtNomorPolisi);
-        txtNomorPolisi.setBounds(15, 50, 230, 30);
+        javax.swing.GroupLayout panelKendaraanLayout = new javax.swing.GroupLayout(panelKendaraan);
+        panelKendaraan.setLayout(panelKendaraanLayout);
+        panelKendaraanLayout.setHorizontalGroup(
+            panelKendaraanLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(panelKendaraanLayout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(panelKendaraanLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(lblNomorPolisi)
+                    .addComponent(txtNomorPolisi))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(panelKendaraanLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                    .addComponent(lblKategori)
+                    .addComponent(cmbKategori, javax.swing.GroupLayout.PREFERRED_SIZE, 140, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addContainerGap())
+        );
+        panelKendaraanLayout.setVerticalGroup(
+            panelKendaraanLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(panelKendaraanLayout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(panelKendaraanLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lblNomorPolisi)
+                    .addComponent(lblKategori))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(panelKendaraanLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(txtNomorPolisi, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(cmbKategori, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+        );
 
-        cmbKategori.setFont(new java.awt.Font("Segoe UI", 0, 12));
-        cmbKategori.setModel(new javax.swing.DefaultComboBoxModel<>(new String[]{"Mobil Pribadi", "Mobil Besar", "Motor"}));
+        panelPaket.setBorder(javax.swing.BorderFactory.createTitledBorder("Pilih Paket Layanan"));
 
-        panelKendaraan.add(cmbKategori);
-        cmbKategori.setBounds(255, 50, 125, 30);
-
-        panelUtama.add(panelKendaraan);
-        panelKendaraan.setBounds(240, 218, 395, 112);
-
-        panelPaket.setBackground(new java.awt.Color(255, 255, 255));
-        panelPaket.setJudul("Pilih Paket Layanan");
-        panelPaket.setRadius(22);
-        panelPaket.setLayout(null);
-
-        lblNamaPaket.setFont(new java.awt.Font("Segoe UI", 0, 12));
-        lblNamaPaket.setForeground(new java.awt.Color(51, 51, 51));
         lblNamaPaket.setText("Nama Paket Layanan");
 
-        panelPaket.add(lblNamaPaket);
-        lblNamaPaket.setBounds(15, 28, 220, 18);
+        txtCariPaket.setText("Cari Nama Paket Layanan...");
 
-        txtCariPaket.setFont(new java.awt.Font("Segoe UI", 0, 12));
-        txtCariPaket.setPlaceholder("Cari Nama Paket Layanan...");
-
-        panelPaket.add(txtCariPaket);
-        txtCariPaket.setBounds(15, 50, 255, 30);
+        btnTambahPesanan.setText("+ Pesanan");
 
         tabelLayanan.setModel(new javax.swing.table.DefaultTableModel(
-                new Object[][]{
-                    {null, null, null, null},
-                    {null, null, null, null},
-                    {null, null, null, null},
-                    {null, null, null, null}
-                },
-                new String[]{
-                    "Nama Paket Layanan", "Estimasi", "Harga", "Pesan"
-                }
-        ));
-        tabelLayanan.setRowHeight(25);
+            new Object [][] {
+                {"Paket Cuci Bersih", "30 Menit", "Rp 60.000", "+ Pesanan"},
+                {"Paket Cuci Salju", "45 Menit", "Rp 75.000", "+ Pesanan"},
+                {"Paket Salon Mobil", "120 Menit", "Rp 150.000", "+ Pesanan"},
+                {"Paket Cuci Mesin", "60 Menit", "Rp 100.000", "+ Pesanan"}
+            },
+            new String [] {
+                "Nama Paket Layanan", "Estimasi", "Harga", "Pesan"
+            }
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false, false, false, false
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
         scrollLayanan.setViewportView(tabelLayanan);
+        if (tabelLayanan.getColumnModel().getColumnCount() > 0) {
+            tabelLayanan.getColumnModel().getColumn(0).setPreferredWidth(180);
+            tabelLayanan.getColumnModel().getColumn(1).setPreferredWidth(70);
+            tabelLayanan.getColumnModel().getColumn(2).setPreferredWidth(80);
+            tabelLayanan.getColumnModel().getColumn(3).setPreferredWidth(80);
+        }
 
-        panelPaket.add(scrollLayanan);
-        scrollLayanan.setBounds(15, 92, 365, 205);
+        javax.swing.GroupLayout panelPaketLayout = new javax.swing.GroupLayout(panelPaket);
+        panelPaket.setLayout(panelPaketLayout);
+        panelPaketLayout.setHorizontalGroup(
+            panelPaketLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(panelPaketLayout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(panelPaketLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(lblNamaPaket)
+                    .addGroup(panelPaketLayout.createSequentialGroup()
+                        .addComponent(txtCariPaket)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(btnTambahPesanan, javax.swing.GroupLayout.PREFERRED_SIZE, 120, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(scrollLayanan))
+                .addContainerGap())
+        );
+        panelPaketLayout.setVerticalGroup(
+            panelPaketLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(panelPaketLayout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(lblNamaPaket)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(panelPaketLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(txtCariPaket, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnTambahPesanan))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(scrollLayanan)
+                .addContainerGap())
+        );
 
-        panelUtama.add(panelPaket);
-        panelPaket.setBounds(240, 344, 395, 316);
+        javax.swing.GroupLayout contentLayout = new javax.swing.GroupLayout(content);
+        content.setLayout(contentLayout);
+        contentLayout.setHorizontalGroup(
+            contentLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(contentLayout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(contentLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(lblJudul)
+                    .addComponent(panelPelanggan, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(panelKendaraan, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(panelPaket, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addContainerGap())
+        );
+        contentLayout.setVerticalGroup(
+            contentLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(contentLayout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(lblJudul)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(panelPelanggan, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(panelKendaraan, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(panelPaket, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addContainerGap())
+        );
 
-        panelPesanan.setBackground(new java.awt.Color(255, 255, 255));
-        panelPesanan.setJudul("Pesanan Saat Ini");
-        panelPesanan.setRadius(22);
-        panelPesanan.setLayout(null);
+        panelPesanan.setBorder(javax.swing.BorderFactory.createTitledBorder("Pesanan Saat Ini"));
 
         tabelPesanan.setModel(new javax.swing.table.DefaultTableModel(
-                new Object[][]{
-                    {null, null, null, null}
-                },
-                new String[]{
-                    "Paket Layanan", "Qty", "Harga", "Subtotal"
-                }
-        ));
-        tabelPesanan.setRowHeight(25);
+            new Object [][] {
+                {"Paket Cuci Bersih", "1", "Rp 60.000", "Rp 60.000"}
+            },
+            new String [] {
+                "Paket Layanan", "Qty", "Harga", "Subtotal"
+            }
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false, false, false, false
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
         scrollPesanan.setViewportView(tabelPesanan);
+        if (tabelPesanan.getColumnModel().getColumnCount() > 0) {
+            tabelPesanan.getColumnModel().getColumn(0).setPreferredWidth(110);
+            tabelPesanan.getColumnModel().getColumn(1).setPreferredWidth(35);
+            tabelPesanan.getColumnModel().getColumn(2).setPreferredWidth(70);
+            tabelPesanan.getColumnModel().getColumn(3).setPreferredWidth(70);
+        }
 
-        panelPesanan.add(scrollPesanan);
-        scrollPesanan.setBounds(12, 32, 306, 130);
+        lblCatatanMobil.setText("Catatan Mobil Privat");
 
-        lblKategoriNama.setFont(new java.awt.Font("Segoe UI", 0, 11));
-        lblKategoriNama.setForeground(new java.awt.Color(51, 51, 51));
-        lblKategoriNama.setText("Kategori: Mobil Pribadi");
+        lblBiayaTambahan.setText("Rp 10.000");
 
-        panelPesanan.add(lblKategoriNama);
-        lblKategoriNama.setBounds(12, 176, 180, 18);
-
-        lblBiayaKategori.setFont(new java.awt.Font("Segoe UI", 0, 11));
-        lblBiayaKategori.setForeground(new java.awt.Color(51, 51, 51));
-        lblBiayaKategori.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
-        lblBiayaKategori.setText("Rp. 10.000");
-
-        panelPesanan.add(lblBiayaKategori);
-        lblBiayaKategori.setBounds(190, 176, 128, 18);
-
-        lblNomorPolisiPesanan.setFont(new java.awt.Font("Segoe UI", 0, 11));
-        lblNomorPolisiPesanan.setForeground(new java.awt.Color(51, 51, 51));
         lblNomorPolisiPesanan.setText("Nomor Polisi");
 
-        panelPesanan.add(lblNomorPolisiPesanan);
-        lblNomorPolisiPesanan.setBounds(12, 204, 140, 18);
+        lblNomorPolisiNilai.setText("H 123 AB");
 
-        lblNomorPesanan.setFont(new java.awt.Font("Segoe UI", 0, 11));
-        lblNomorPesanan.setForeground(new java.awt.Color(51, 51, 51));
-        lblNomorPesanan.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
-        lblNomorPesanan.setText("-");
+        lblCatatanTambahan.setText("Catatan Tambahan");
 
-        panelPesanan.add(lblNomorPesanan);
-        lblNomorPesanan.setBounds(150, 204, 168, 18);
+        lblJenisPembayaran.setText("Jenis Pembayaran");
 
-        lblCatatan.setFont(new java.awt.Font("Segoe UI", 0, 11));
-        lblCatatan.setForeground(new java.awt.Color(51, 51, 51));
-        lblCatatan.setText("Catatan Tambahan");
+        lblBayar.setText("Bayar");
 
-        panelPesanan.add(lblCatatan);
-        lblCatatan.setBounds(12, 232, 200, 18);
-
-        txtCatatan.setFont(new java.awt.Font("Segoe UI", 0, 12));
-        txtCatatan.setPlaceholder("Tulis catatan tambahan...");
-
-        panelPesanan.add(txtCatatan);
-        txtCatatan.setBounds(12, 252, 306, 26);
-
-        lblPembayaran.setFont(new java.awt.Font("Segoe UI", 0, 11));
-        lblPembayaran.setForeground(new java.awt.Color(51, 51, 51));
-        lblPembayaran.setText("Jenis Pembayaran");
-
-        panelPesanan.add(lblPembayaran);
-        lblPembayaran.setBounds(12, 288, 200, 18);
-
-        cmbPembayaran.setFont(new java.awt.Font("Segoe UI", 0, 12));
-        cmbPembayaran.setModel(new javax.swing.DefaultComboBoxModel<>(new String[]{"Tunai", "Transfer", "QRIS"}));
-
-        panelPesanan.add(cmbPembayaran);
-        cmbPembayaran.setBounds(12, 308, 306, 26);
-
-        lblBayarInput.setFont(new java.awt.Font("Segoe UI", 0, 11));
-        lblBayarInput.setForeground(new java.awt.Color(51, 51, 51));
-        lblBayarInput.setText("Bayar");
-
-        panelPesanan.add(lblBayarInput);
-        lblBayarInput.setBounds(12, 342, 200, 18);
-
-        txtBayar.setFont(new java.awt.Font("Segoe UI", 0, 12));
         txtBayar.setText("Rp. 100.000");
 
-        panelPesanan.add(txtBayar);
-        txtBayar.setBounds(12, 362, 306, 26);
+        lblTotalJudul.setText("Total");
 
-        lblTotalTeks.setFont(new java.awt.Font("Segoe UI", 0, 11));
-        lblTotalTeks.setForeground(new java.awt.Color(51, 51, 51));
-        lblTotalTeks.setText("Total");
+        lblTotalNilai.setText("Rp 70.000");
 
-        panelPesanan.add(lblTotalTeks);
-        lblTotalTeks.setBounds(12, 404, 120, 18);
+        lblBayarJudul.setText("Bayar");
 
-        lblTotal.setFont(new java.awt.Font("Segoe UI", 0, 11));
-        lblTotal.setForeground(new java.awt.Color(51, 51, 51));
-        lblTotal.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
-        lblTotal.setText("Rp. 0");
+        lblBayarNilai.setText("Rp 100.000");
 
-        panelPesanan.add(lblTotal);
-        lblTotal.setBounds(190, 404, 128, 18);
+        lblKembalianJudul.setText("Kembalian");
 
-        lblBayarTeks.setFont(new java.awt.Font("Segoe UI", 0, 11));
-        lblBayarTeks.setForeground(new java.awt.Color(51, 51, 51));
-        lblBayarTeks.setText("Bayar");
+        lblKembalianNilai.setText("Rp 30.000");
 
-        panelPesanan.add(lblBayarTeks);
-        lblBayarTeks.setBounds(12, 430, 120, 18);
-
-        lblBayar.setFont(new java.awt.Font("Segoe UI", 0, 11));
-        lblBayar.setForeground(new java.awt.Color(51, 51, 51));
-        lblBayar.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
-        lblBayar.setText("Rp. 0");
-
-        panelPesanan.add(lblBayar);
-        lblBayar.setBounds(190, 430, 128, 18);
-
-        lblKembalianTeks.setFont(new java.awt.Font("Segoe UI", 0, 11));
-        lblKembalianTeks.setForeground(new java.awt.Color(51, 51, 51));
-        lblKembalianTeks.setText("Kembalian");
-
-        panelPesanan.add(lblKembalianTeks);
-        lblKembalianTeks.setBounds(12, 456, 120, 18);
-
-        lblKembalian.setFont(new java.awt.Font("Segoe UI", 0, 11));
-        lblKembalian.setForeground(new java.awt.Color(51, 51, 51));
-        lblKembalian.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
-        lblKembalian.setText("Rp. 0");
-
-        panelPesanan.add(lblKembalian);
-        lblKembalian.setBounds(190, 456, 128, 18);
-
-        btnBayar.setFont(new java.awt.Font("Segoe UI", 1, 13));
-        btnBayar.setForeground(new java.awt.Color(51, 51, 51));
-        btnBayar.setRadius(14);
         btnBayar.setText("BAYAR");
-        btnBayar.setWarnaGaris(new java.awt.Color(189, 189, 189));
-        btnBayar.setWarnaIsi(new java.awt.Color(255, 255, 255));
 
-        panelPesanan.add(btnBayar);
-        btnBayar.setBounds(105, 505, 120, 32);
+        javax.swing.GroupLayout panelPesananLayout = new javax.swing.GroupLayout(panelPesanan);
+        panelPesanan.setLayout(panelPesananLayout);
+        panelPesananLayout.setHorizontalGroup(
+            panelPesananLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(panelPesananLayout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(panelPesananLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(scrollPesanan)
+                    .addGroup(panelPesananLayout.createSequentialGroup()
+                        .addComponent(lblCatatanMobil)
+                        .addGap(0, 0, Short.MAX_VALUE)
+                        .addComponent(lblBiayaTambahan))
+                    .addGroup(panelPesananLayout.createSequentialGroup()
+                        .addComponent(lblNomorPolisiPesanan)
+                        .addGap(0, 0, Short.MAX_VALUE)
+                        .addComponent(lblNomorPolisiNilai))
+                    .addComponent(lblCatatanTambahan)
+                    .addComponent(txtCatatanTambahan)
+                    .addComponent(lblJenisPembayaran)
+                    .addComponent(cmbPembayaran, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(lblBayar)
+                    .addComponent(txtBayar)
+                    .addGroup(panelPesananLayout.createSequentialGroup()
+                        .addComponent(lblTotalJudul)
+                        .addGap(0, 0, Short.MAX_VALUE)
+                        .addComponent(lblTotalNilai))
+                    .addGroup(panelPesananLayout.createSequentialGroup()
+                        .addComponent(lblBayarJudul)
+                        .addGap(0, 0, Short.MAX_VALUE)
+                        .addComponent(lblBayarNilai))
+                    .addGroup(panelPesananLayout.createSequentialGroup()
+                        .addComponent(lblKembalianJudul)
+                        .addGap(0, 0, Short.MAX_VALUE)
+                        .addComponent(lblKembalianNilai))
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, panelPesananLayout.createSequentialGroup()
+                        .addGap(0, 0, Short.MAX_VALUE)
+                        .addComponent(btnBayar, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addContainerGap())
+        );
+        panelPesananLayout.setVerticalGroup(
+            panelPesananLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(panelPesananLayout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(scrollPesanan, javax.swing.GroupLayout.PREFERRED_SIZE, 160, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(panelPesananLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lblCatatanMobil)
+                    .addComponent(lblBiayaTambahan))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(panelPesananLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lblNomorPolisiPesanan)
+                    .addComponent(lblNomorPolisiNilai))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(lblCatatanTambahan)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(txtCatatanTambahan, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(lblJenisPembayaran)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(cmbPembayaran, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(lblBayar)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(txtBayar, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(panelPesananLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lblTotalJudul)
+                    .addComponent(lblTotalNilai))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(panelPesananLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lblBayarJudul)
+                    .addComponent(lblBayarNilai))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(panelPesananLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lblKembalianJudul)
+                    .addComponent(lblKembalianNilai))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(btnBayar)
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+        );
 
-        panelUtama.add(panelPesanan);
-        panelPesanan.setBounds(650, 82, 330, 578);
+        javax.swing.GroupLayout panelUtamaLayout = new javax.swing.GroupLayout(panelUtama);
+        panelUtama.setLayout(panelUtamaLayout);
+        panelUtamaLayout.setHorizontalGroup(
+            panelUtamaLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(panelUtamaLayout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(sidebar, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(content, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(panelPesanan, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap())
+        );
+        panelUtamaLayout.setVerticalGroup(
+            panelUtamaLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(panelUtamaLayout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(panelUtamaLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(sidebar, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(content, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(panelPesanan, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addContainerGap())
+        );
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
-                layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                        .addComponent(panelUtama, javax.swing.GroupLayout.DEFAULT_SIZE, 1000, Short.MAX_VALUE)
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(panelUtama, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
         );
         layout.setVerticalGroup(
-                layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                        .addComponent(panelUtama, javax.swing.GroupLayout.DEFAULT_SIZE, 690, Short.MAX_VALUE)
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(panelUtama, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
         );
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
-    // ===================== Logika tampilan (di luar kode generated) =====================
     private void siapkanTampilan() {
-        logoIkon.setIcon(new CircleIcon(28, WARNA_TEKS));
         lblTanggal.setText(tanggalIndonesia());
         lblJam.setText(jamIndonesia());
 
-        aturInput(txtNamaPelanggan);
-        aturInput(txtNomorPolisi);
-        aturInput(txtCariPaket);
-        aturInput(txtCatatan);
-        aturInput(txtBayar);
-        aturInput(cmbKategori);
-        aturInput(cmbPembayaran);
+        pasangPlaceholder(txtNamaPelanggan, PLACEHOLDER_NAMA_PELANGGAN);
+        pasangPlaceholder(txtNomorPolisi, PLACEHOLDER_NOMOR_POLISI);
+        pasangPlaceholder(txtCariPaket, PLACEHOLDER_CARI_PAKET);
 
-        // ---- Tabel paket layanan ----
+        cmbKategori.setModel(new javax.swing.DefaultComboBoxModel<>(
+                new String[]{"Motor", "Mobil", "SUV", "Lainnya"}));
+        cmbPembayaran.setModel(new javax.swing.DefaultComboBoxModel<>(
+                new String[]{"Tunai", "Transfer", "QRIS"}));
+        cmbPembayaran.setSelectedItem("Tunai");
+
         modelLayanan = new DefaultTableModel(
                 new Object[][]{
-                    {"Paket Cuci Bersih", "30 Menit", "Rp. 60.000", "+ Pesanan"},
-                    {"Paket Cuci Salju", "45 Menit", "Rp. 80.000", "+ Pesanan"},
-                    {"Paket Salon Mobil", "120 Menit", "Rp. 250.000", "+ Pesanan"},
-                    {"Paket Poles Body", "90 Menit", "Rp. 150.000", "+ Pesanan"}
+                    {"Paket Cuci Bersih", "30 Menit", "Rp 60.000", "+ Pesanan"},
+                    {"Paket Cuci Salju", "45 Menit", "Rp 75.000", "+ Pesanan"},
+                    {"Paket Salon Mobil", "120 Menit", "Rp 150.000", "+ Pesanan"},
+                    {"Paket Cuci Mesin", "60 Menit", "Rp 100.000", "+ Pesanan"}
                 },
                 new Object[]{"Nama Paket Layanan", "Estimasi", "Harga", "Pesan"}) {
             @Override
@@ -503,85 +529,319 @@ public class transaksi extends javax.swing.JFrame {
                 return false;
             }
         };
-
         tabelLayanan.setModel(modelLayanan);
-        aturTabel(tabelLayanan);
-        tabelLayanan.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
-        aturLebarKolom(tabelLayanan, new int[]{155, 55, 70, 80});
-        tabelLayanan.getColumnModel().getColumn(1).setCellRenderer(tengah());
-        tabelLayanan.getColumnModel().getColumn(2).setCellRenderer(kanan());
-        tabelLayanan.getColumnModel().getColumn(3).setCellRenderer(new PesananRenderer());
+        tabelLayanan.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        tabelLayanan.getColumnModel().getColumn(0).setPreferredWidth(180);
+        tabelLayanan.getColumnModel().getColumn(1).setPreferredWidth(70);
+        tabelLayanan.getColumnModel().getColumn(2).setPreferredWidth(80);
+        tabelLayanan.getColumnModel().getColumn(3).setPreferredWidth(80);
 
-        TableRowSorter<DefaultTableModel> sorter = new TableRowSorter<>(modelLayanan);
-        tabelLayanan.setRowSorter(sorter);
+        final TableRowSorter<DefaultTableModel> sorterLayanan = new TableRowSorter<>(modelLayanan);
+        tabelLayanan.setRowSorter(sorterLayanan);
 
-        // ---- Tabel pesanan ----
+        txtCariPaket.getDocument().addDocumentListener(new DocumentListener() {
+            @Override
+            public void insertUpdate(DocumentEvent e) {
+                saringLayanan();
+            }
+
+            @Override
+            public void removeUpdate(DocumentEvent e) {
+                saringLayanan();
+            }
+
+            @Override
+            public void changedUpdate(DocumentEvent e) {
+                saringLayanan();
+            }
+
+            private void saringLayanan() {
+                String teks = nilaiField(txtCariPaket, PLACEHOLDER_CARI_PAKET);
+                sorterLayanan.setRowFilter(teks.isEmpty()
+                        ? null
+                        : RowFilter.regexFilter("(?i)" + Pattern.quote(teks), 0));
+            }
+        });
+
         modelPesanan = new DefaultTableModel(
-                new Object[][]{{"Paket Cuci Bersih", 1, rupiah(60000), rupiah(60000)}},
+                new Object[][]{
+                    {"Paket Cuci Bersih", 1, "Rp 60.000", "Rp 60.000"}
+                },
                 new Object[]{"Paket Layanan", "Qty", "Harga", "Subtotal"}) {
             @Override
             public boolean isCellEditable(int baris, int kolom) {
                 return false;
             }
         };
-
         tabelPesanan.setModel(modelPesanan);
-        aturTabel(tabelPesanan);
-        aturLebarKolom(tabelPesanan, new int[]{120, 40, 65, 75});
-        tabelPesanan.getColumnModel().getColumn(1).setCellRenderer(tengah());
-        tabelPesanan.getColumnModel().getColumn(2).setCellRenderer(kanan());
-        tabelPesanan.getColumnModel().getColumn(3).setCellRenderer(kanan());
+        tabelPesanan.getColumnModel().getColumn(0).setPreferredWidth(110);
+        tabelPesanan.getColumnModel().getColumn(1).setPreferredWidth(35);
+        tabelPesanan.getColumnModel().getColumn(2).setPreferredWidth(70);
+        tabelPesanan.getColumnModel().getColumn(3).setPreferredWidth(70);
 
-        // ---- Event ----
-        tabelLayanan.addMouseListener(new MouseAdapter() {
+        lblBiayaTambahan.setText(formatRupiah(BIAYA_TAMBAHAN));
+
+        txtNomorPolisi.getDocument().addDocumentListener(new DocumentListener() {
             @Override
-            public void mouseClicked(MouseEvent e) {
-                int baris = tabelLayanan.rowAtPoint(e.getPoint());
-                int kolom = tabelLayanan.columnAtPoint(e.getPoint());
-                if (baris >= 0 && kolom == 3) {
-                    tambahKePesanan(baris);
+            public void insertUpdate(DocumentEvent e) {
+                perbaruiNomorPolisi();
+            }
+
+            @Override
+            public void removeUpdate(DocumentEvent e) {
+                perbaruiNomorPolisi();
+            }
+
+            @Override
+            public void changedUpdate(DocumentEvent e) {
+                perbaruiNomorPolisi();
+            }
+        });
+
+        txtBayar.addFocusListener(new java.awt.event.FocusAdapter() {
+            @Override
+            public void focusGained(java.awt.event.FocusEvent evt) {
+                txtBayar.selectAll();
+            }
+        });
+
+        txtBayar.getDocument().addDocumentListener(new DocumentListener() {
+            @Override
+            public void insertUpdate(DocumentEvent e) {
+                perbaruiRingkasan();
+            }
+
+            @Override
+            public void removeUpdate(DocumentEvent e) {
+                perbaruiRingkasan();
+            }
+
+            @Override
+            public void changedUpdate(DocumentEvent e) {
+                perbaruiRingkasan();
+            }
+        });
+
+        btnTambahPesanan.addActionListener(e -> tambahKePesanan());
+        btnPelangganBaru.addActionListener(e -> tambahPelangganBaru());
+        btnBayar.addActionListener(e -> prosesPembayaran());
+        btnPesan.addActionListener(e -> {
+            lblTanggal.setText(tanggalIndonesia());
+            lblJam.setText(jamIndonesia());
+        });
+        btnPelanggan.addActionListener(e -> {
+            new customer().setVisible(true);
+            dispose();
+        });
+        btnPaket.addActionListener(e -> tampilkanBelumTersedia("Paket Layanan"));
+        btnRiwayat.addActionListener(e -> tampilkanBelumTersedia("Riwayat Transaksi"));
+
+        tabelLayanan.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                if (evt.getClickCount() == 2) {
+                    tambahKePesanan();
                 }
             }
         });
 
-        txtCariPaket.getDocument().addDocumentListener(new PerubahanDokumen() {
-            @Override
-            public void update() {
-                String teks = txtCariPaket.getText().trim();
-                sorter.setRowFilter(teks.isEmpty()
-                        ? null
-                        : RowFilter.regexFilter("(?i)" + Pattern.quote(teks)));
-            }
-        });
-
-        txtNomorPolisi.getDocument().addDocumentListener(new PerubahanDokumen() {
-            @Override
-            public void update() {
-                String teks = txtNomorPolisi.getText().trim();
-                lblNomorPesanan.setText(teks.isEmpty() ? "-" : teks);
-            }
-        });
-
-        txtBayar.getDocument().addDocumentListener(new PerubahanDokumen() {
-            @Override
-            public void update() {
-                updateRingkasan();
-            }
-        });
-
-        cmbKategori.addActionListener(e -> updateKategori());
-        btnBayar.addActionListener(e -> prosesBayar());
-
-        btnPelangganBaru.addActionListener(e -> tampilkanBelumTersedia("Pelanggan Baru"));
-        btnPelanggan.addActionListener(e -> tampilkanBelumTersedia("Pelanggan"));
-        btnPaket.addActionListener(e -> tampilkanBelumTersedia("Paket Layanan"));
-        btnRiwayat.addActionListener(e -> tampilkanBelumTersedia("Riwayat Transaksi"));
-
-        // ---- Data awal ----
-        txtNomorPolisi.setText("H 123 4B");
-        updateKategori();
-
+        perbaruiRingkasan();
         setLocationRelativeTo(null);
+    }
+
+    private void tambahKePesanan() {
+        if (tabelLayanan.getRowCount() == 0) {
+            return;
+        }
+
+        int barisTampil = tabelLayanan.getSelectedRow();
+        if (barisTampil < 0) {
+            barisTampil = 0;
+        }
+        int baris = tabelLayanan.convertRowIndexToModel(barisTampil);
+
+        String nama = String.valueOf(modelLayanan.getValueAt(baris, 0));
+        double harga = parseRupiah(String.valueOf(modelLayanan.getValueAt(baris, 2)));
+
+        for (int i = 0; i < modelPesanan.getRowCount(); i++) {
+            if (nama.equals(String.valueOf(modelPesanan.getValueAt(i, 0)))) {
+                int qty = Integer.parseInt(String.valueOf(modelPesanan.getValueAt(i, 1))) + 1;
+                modelPesanan.setValueAt(qty, i, 1);
+                modelPesanan.setValueAt(formatRupiah(harga * qty), i, 3);
+                perbaruiRingkasan();
+                return;
+            }
+        }
+
+        modelPesanan.addRow(new Object[]{nama, 1, formatRupiah(harga), formatRupiah(harga)});
+        perbaruiRingkasan();
+    }
+
+    private void tambahPelangganBaru() {
+        panelpelangganbaru formPelanggan = new panelpelangganbaru();
+        javax.swing.JDialog dialog = new javax.swing.JDialog(this, "Tambah Pelanggan Baru", true);
+        dialog.setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+        dialog.setResizable(false);
+        dialog.getContentPane().add(formPelanggan);
+        dialog.pack();
+        dialog.setLocationRelativeTo(this);
+
+        dialog.addWindowListener(new java.awt.event.WindowAdapter() {
+            @Override
+            public void windowOpened(java.awt.event.WindowEvent evt) {
+                formPelanggan.fokusKeNama();
+            }
+        });
+
+        formPelanggan.setAksiSimpan(e -> {
+            String nama = formPelanggan.getNamaPelanggan();
+            String telepon = formPelanggan.getNomorTelepon();
+
+            if (nama.isEmpty() || telepon.isEmpty()) {
+                JOptionPane.showMessageDialog(dialog,
+                        "Nama pelanggan dan nomor telepon harus diisi.",
+                        "Peringatan", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+
+            txtNamaPelanggan.setText(nama);
+            dialog.dispose();
+        });
+
+        formPelanggan.setAksiBatal(e -> dialog.dispose());
+        dialog.setVisible(true);
+    }
+
+    private void perbaruiNomorPolisi() {
+        String nomor = nilaiField(txtNomorPolisi, PLACEHOLDER_NOMOR_POLISI);
+        lblNomorPolisiNilai.setText(nomor.isEmpty() ? "-" : nomor.toUpperCase());
+    }
+
+    private void perbaruiRingkasan() {
+        double total = totalPesanan();
+        double bayar = parseRupiah(txtBayar.getText());
+
+        lblTotalNilai.setText(formatRupiah(total));
+        lblBayarNilai.setText(formatRupiah(bayar));
+        lblKembalianNilai.setText(formatRupiah(Math.max(bayar - total, 0)));
+    }
+
+    private double totalPesanan() {
+        if (modelPesanan.getRowCount() == 0) {
+            return 0;
+        }
+
+        double subtotal = 0;
+        for (int i = 0; i < modelPesanan.getRowCount(); i++) {
+            subtotal += parseRupiah(String.valueOf(modelPesanan.getValueAt(i, 3)));
+        }
+        return subtotal + BIAYA_TAMBAHAN;
+    }
+
+    private void prosesPembayaran() {
+        if (modelPesanan.getRowCount() == 0) {
+            JOptionPane.showMessageDialog(this,
+                    "Belum ada paket layanan yang dipesan.",
+                    "Peringatan", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        double total = totalPesanan();
+        double bayar = parseRupiah(txtBayar.getText());
+
+        if (bayar < total) {
+            JOptionPane.showMessageDialog(this,
+                    "Jumlah pembayaran kurang dari total pesanan.",
+                    "Peringatan", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        if ("QRIS".equals(String.valueOf(cmbPembayaran.getSelectedItem()))) {
+            scanqris scan = new scanqris(this, true);
+            scan.setLocationRelativeTo(this);
+            scan.setVisible(true);
+
+            if (!scan.isDisetujui()) {
+                return;
+            }
+
+            konfirmasipembayaran konfirmasi = new konfirmasipembayaran(this, true);
+            konfirmasi.setLocationRelativeTo(this);
+            konfirmasi.setVisible(true);
+
+            if (!konfirmasi.isDisetujui()) {
+                return;
+            }
+        }
+
+        tampilkanStrukPenjualan(total, bayar);
+
+        modelPesanan.setRowCount(0);
+        txtBayar.setText("");
+        perbaruiRingkasan();
+    }
+
+    private void tampilkanStrukPenjualan(double total, double bayar) {
+        panelstruk panel = new panelstruk();
+        panel.setTeksStruk(buatTeksStruk(total, bayar));
+
+        javax.swing.JDialog dialog = new javax.swing.JDialog(this, "Struk Pembayaran", true);
+        dialog.setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+        dialog.setResizable(false);
+        dialog.getContentPane().add(panel);
+        dialog.pack();
+        dialog.setLocationRelativeTo(this);
+        panel.setAksiCetak(e -> dialog.dispose());
+        dialog.setVisible(true);
+    }
+
+    private String buatTeksStruk(double total, double bayar) {
+        String nama = nilaiField(txtNamaPelanggan, PLACEHOLDER_NAMA_PELANGGAN);
+        String nomorPolisi = nilaiField(txtNomorPolisi, PLACEHOLDER_NOMOR_POLISI);
+        String kategori = String.valueOf(cmbKategori.getSelectedItem());
+        String metode = String.valueOf(cmbPembayaran.getSelectedItem());
+        String catatan = txtCatatanTambahan.getText().trim();
+
+        if (nama.isEmpty()) {
+            nama = "-";
+        }
+        if (nomorPolisi.isEmpty()) {
+            nomorPolisi = "-";
+        } else {
+            nomorPolisi = nomorPolisi.toUpperCase();
+        }
+
+        StringBuilder teks = new StringBuilder();
+        teks.append("           CAR WASH\n");
+        teks.append("      STRUK PEMBAYARAN\n");
+        teks.append("--------------------------------\n");
+        teks.append("Tanggal   : ").append(tanggalIndonesia())
+                .append(" ").append(jamIndonesia()).append('\n');
+        teks.append("Pelanggan : ").append(nama).append('\n');
+        teks.append("No. Polisi: ").append(nomorPolisi).append('\n');
+        teks.append("Kategori  : ").append(kategori).append('\n');
+        if (!catatan.isEmpty()) {
+            teks.append("Catatan   : ").append(catatan).append('\n');
+        }
+        teks.append("--------------------------------\n");
+
+        for (int i = 0; i < modelPesanan.getRowCount(); i++) {
+            teks.append(modelPesanan.getValueAt(i, 0)).append('\n');
+            teks.append("  ").append(modelPesanan.getValueAt(i, 1)).append(" x ")
+                    .append(modelPesanan.getValueAt(i, 2)).append(" = ")
+                    .append(modelPesanan.getValueAt(i, 3)).append('\n');
+        }
+
+        teks.append("--------------------------------\n");
+        teks.append("Biaya Tambahan : ").append(formatRupiah(BIAYA_TAMBAHAN)).append('\n');
+        teks.append("Total          : ").append(formatRupiah(total)).append('\n');
+        teks.append("Bayar          : ").append(formatRupiah(bayar)).append('\n');
+        teks.append("Kembalian      : ").append(formatRupiah(Math.max(bayar - total, 0))).append('\n');
+        teks.append("Metode         : ").append(metode).append('\n');
+        teks.append("--------------------------------\n");
+        teks.append("         Terima Kasih\n");
+
+        return teks.toString();
     }
 
     private void tampilkanBelumTersedia(String menu) {
@@ -590,145 +850,64 @@ public class transaksi extends javax.swing.JFrame {
                 "Informasi", JOptionPane.INFORMATION_MESSAGE);
     }
 
-    private void tambahKePesanan(int barisTampilan) {
-        int baris = tabelLayanan.convertRowIndexToModel(barisTampilan);
-        String nama = String.valueOf(modelLayanan.getValueAt(baris, 0));
-        double harga = parseRupiah(String.valueOf(modelLayanan.getValueAt(baris, 2)));
+    private void pasangPlaceholder(javax.swing.JTextField field, String placeholder) {
+        if (field.getText().isEmpty()) {
+            field.setText(placeholder);
+        }
 
-        for (int i = 0; i < modelPesanan.getRowCount(); i++) {
-            if (nama.equals(String.valueOf(modelPesanan.getValueAt(i, 0)))) {
-                int qty = Integer.parseInt(String.valueOf(modelPesanan.getValueAt(i, 1))) + 1;
-                modelPesanan.setValueAt(qty, i, 1);
-                modelPesanan.setValueAt(rupiah(qty * harga), i, 3);
-                updateRingkasan();
-                return;
+        field.addFocusListener(new java.awt.event.FocusAdapter() {
+            @Override
+            public void focusGained(java.awt.event.FocusEvent evt) {
+                if (field.getText().equals(placeholder)) {
+                    field.setText("");
+                }
             }
-        }
 
-        modelPesanan.addRow(new Object[]{nama, 1, rupiah(harga), rupiah(harga)});
-        updateRingkasan();
+            @Override
+            public void focusLost(java.awt.event.FocusEvent evt) {
+                if (field.getText().trim().isEmpty()) {
+                    field.setText(placeholder);
+                }
+            }
+        });
     }
 
-    private void updateKategori() {
-        String kategori = String.valueOf(cmbKategori.getSelectedItem());
-        lblKategoriNama.setText("Kategori: " + kategori);
-        lblBiayaKategori.setText(rupiah(biayaKategori()));
-        updateRingkasan();
+    private static String nilaiField(javax.swing.JTextField field, String placeholder) {
+        String teks = field.getText() == null ? "" : field.getText().trim();
+        return teks.equals(placeholder) ? "" : teks;
     }
 
-    private void updateRingkasan() {
-        if (lblTotal == null) {
-            return;
-        }
-
-        double total = hitungTotal();
-        double bayar = parseRupiah(txtBayar.getText());
-        double kembalian = bayar - total;
-
-        lblTotal.setText(rupiah(total));
-        lblBayar.setText(rupiah(bayar));
-        lblKembalian.setText(rupiah(Math.max(kembalian, 0)));
-        lblKembalian.setForeground(kembalian < 0 ? WARNA_MERAH : WARNA_TEKS);
+    private static DecimalFormat buatFormatRupiah() {
+        DecimalFormatSymbols simbol = new DecimalFormatSymbols(Locale.forLanguageTag("id-ID"));
+        simbol.setGroupingSeparator('.');
+        simbol.setDecimalSeparator(',');
+        return new DecimalFormat("'Rp ' #,##0", simbol);
     }
 
-    private double hitungTotal() {
-        double total = 0;
-        for (int i = 0; i < modelPesanan.getRowCount(); i++) {
-            total += parseRupiah(String.valueOf(modelPesanan.getValueAt(i, 3)));
-        }
-        return total + biayaKategori();
-    }
-
-    private double biayaKategori() {
-        String kategori = String.valueOf(cmbKategori.getSelectedItem());
-        switch (kategori) {
-            case "Mobil Pribadi":
-                return 10000;
-            case "Mobil Besar":
-                return 15000;
-            case "Motor":
-                return 5000;
-            default:
-                return 0;
-        }
-    }
-
-    private void prosesBayar() {
-        if (modelPesanan.getRowCount() == 0) {
-            JOptionPane.showMessageDialog(this, "Belum ada pesanan.",
-                    "Peringatan", JOptionPane.WARNING_MESSAGE);
-            return;
-        }
-
-        double total = hitungTotal();
-        double bayar = parseRupiah(txtBayar.getText());
-
-        if (bayar < total) {
-            JOptionPane.showMessageDialog(this,
-                    "Uang bayar kurang dari total.\nTotal: " + rupiah(total),
-                    "Peringatan", JOptionPane.WARNING_MESSAGE);
-            return;
-        }
-
-        JOptionPane.showMessageDialog(this,
-                "Pembayaran berhasil.\nTotal: " + rupiah(total)
-                + "\nKembalian: " + rupiah(bayar - total),
-                "Informasi", JOptionPane.INFORMATION_MESSAGE);
-    }
-
-    private void aturInput(javax.swing.JComponent komponen) {
-        komponen.setFont(FONT_UTAMA);
-        komponen.setBackground(Color.WHITE);
-        komponen.setForeground(WARNA_TEKS);
-        komponen.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(WARNA_GARIS),
-                new EmptyBorder(2, 6, 2, 6)));
-    }
-
-    private void aturTabel(JTable tabel) {
-        tabel.setFont(FONT_TABEL);
-        tabel.setRowHeight(25);
-        tabel.setShowGrid(true);
-        tabel.setGridColor(new Color(0xDCDCDC));
-        tabel.setBackground(Color.WHITE);
-        tabel.setSelectionBackground(WARNA_SELEKSI);
-        tabel.setSelectionForeground(WARNA_TEKS);
-        tabel.setFillsViewportHeight(true);
-        tabel.setAutoResizeMode(JTable.AUTO_RESIZE_ALL_COLUMNS);
-
-        JTableHeader header = tabel.getTableHeader();
-        header.setFont(FONT_HEADER);
-        header.setBackground(new Color(0xF2F2F2));
-        header.setForeground(WARNA_TEKS);
-        header.setReorderingAllowed(false);
-    }
-
-    private void aturLebarKolom(JTable tabel, int[] lebar) {
-        for (int i = 0; i < lebar.length && i < tabel.getColumnModel().getColumnCount(); i++) {
-            tabel.getColumnModel().getColumn(i).setPreferredWidth(lebar[i]);
-            tabel.getColumnModel().getColumn(i).setWidth(lebar[i]);
-        }
-    }
-
-    private DefaultTableCellRenderer tengah() {
-        DefaultTableCellRenderer renderer = new DefaultTableCellRenderer();
-        renderer.setHorizontalAlignment(SwingConstants.CENTER);
-        return renderer;
-    }
-
-    private DefaultTableCellRenderer kanan() {
-        DefaultTableCellRenderer renderer = new DefaultTableCellRenderer();
-        renderer.setHorizontalAlignment(SwingConstants.RIGHT);
-        return renderer;
-    }
-
-    private static String rupiah(double nilai) {
-        return "Rp. " + FORMAT_ANGKA.format(Math.round(nilai));
+    private String formatRupiah(double nilai) {
+        return formatterRupiah.format(nilai);
     }
 
     private static double parseRupiah(String teks) {
-        String angka = teks == null ? "" : teks.replaceAll("[^0-9]", "");
-        return angka.isEmpty() ? 0 : Double.parseDouble(angka);
+        if (teks == null || teks.trim().isEmpty()) {
+            return 0;
+        }
+
+        String bersih = teks.replace("Rp", "")
+                .replace(".", "")
+                .replace(",", ".")
+                .replaceAll("[^0-9.]", "")
+                .trim();
+
+        if (bersih.isEmpty()) {
+            return 0;
+        }
+
+        try {
+            return Double.parseDouble(bersih);
+        } catch (NumberFormatException ex) {
+            return 0;
+        }
     }
 
     private static String tanggalIndonesia() {
@@ -754,7 +933,7 @@ public class transaksi extends javax.swing.JFrame {
         /* Set the Nimbus look and feel */
         //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
         /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
-         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html
+         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
          */
         try {
             for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
@@ -773,121 +952,52 @@ public class transaksi extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private view.RoundedButton btnBayar;
-    private view.RoundedButton btnPaket;
-    private view.RoundedButton btnPelanggan;
-    private view.RoundedButton btnPelangganBaru;
-    private view.RoundedButton btnPesan;
-    private view.RoundedButton btnRiwayat;
-    private javax.swing.JComboBox<String> cmbKategori;
-    private javax.swing.JComboBox<String> cmbPembayaran;
+    private javax.swing.JButton btnBayar;
+    private javax.swing.JButton btnPaket;
+    private javax.swing.JButton btnPelanggan;
+    private javax.swing.JButton btnPelangganBaru;
+    private javax.swing.JButton btnPesan;
+    private javax.swing.JButton btnRiwayat;
+    private javax.swing.JButton btnTambahPesanan;
+    private javax.swing.JComboBox cmbKategori;
+    private javax.swing.JComboBox cmbPembayaran;
+    private javax.swing.JPanel content;
     private javax.swing.JSeparator garis;
     private javax.swing.JLabel lblBayar;
-    private javax.swing.JLabel lblBayarInput;
-    private javax.swing.JLabel lblBayarTeks;
-    private javax.swing.JLabel lblBiayaKategori;
-    private javax.swing.JLabel lblCatatan;
+    private javax.swing.JLabel lblBayarJudul;
+    private javax.swing.JLabel lblBayarNilai;
+    private javax.swing.JLabel lblBiayaTambahan;
+    private javax.swing.JLabel lblCatatanMobil;
+    private javax.swing.JLabel lblCatatanTambahan;
     private javax.swing.JLabel lblJam;
+    private javax.swing.JLabel lblJenisPembayaran;
     private javax.swing.JLabel lblJudul;
-    private javax.swing.JLabel lblKategoriNama;
-    private javax.swing.JLabel lblKembalian;
-    private javax.swing.JLabel lblKembalianTeks;
+    private javax.swing.JLabel lblKategori;
+    private javax.swing.JLabel lblKembalianJudul;
+    private javax.swing.JLabel lblKembalianNilai;
+    private javax.swing.JLabel lblLogo;
     private javax.swing.JLabel lblNamaPaket;
     private javax.swing.JLabel lblNamaPelanggan;
-    private javax.swing.JLabel lblNomorPesanan;
     private javax.swing.JLabel lblNomorPolisi;
+    private javax.swing.JLabel lblNomorPolisiNilai;
     private javax.swing.JLabel lblNomorPolisiPesanan;
-    private javax.swing.JLabel lblPembayaran;
     private javax.swing.JLabel lblTanggal;
-    private javax.swing.JLabel lblTotal;
-    private javax.swing.JLabel lblTotalTeks;
-    private javax.swing.JLabel logoIkon;
-    private javax.swing.JLabel logoTeks;
-    private view.SectionPanel panelKendaraan;
-    private view.SectionPanel panelPaket;
-    private view.SectionPanel panelPelanggan;
-    private view.SectionPanel panelPesanan;
+    private javax.swing.JLabel lblTotalJudul;
+    private javax.swing.JLabel lblTotalNilai;
+    private javax.swing.JPanel panelKendaraan;
+    private javax.swing.JPanel panelPaket;
+    private javax.swing.JPanel panelPelanggan;
+    private javax.swing.JPanel panelPesanan;
     private javax.swing.JPanel panelUtama;
     private javax.swing.JScrollPane scrollLayanan;
     private javax.swing.JScrollPane scrollPesanan;
-    private view.RoundedPanel sidebar;
+    private javax.swing.JPanel sidebar;
     private javax.swing.JTable tabelLayanan;
     private javax.swing.JTable tabelPesanan;
-    private view.PlaceholderTextField txtCariPaket;
-    private view.PlaceholderTextField txtCatatan;
     private javax.swing.JTextField txtBayar;
-    private view.PlaceholderTextField txtNamaPelanggan;
-    private view.PlaceholderTextField txtNomorPolisi;
+    private javax.swing.JTextField txtCariPaket;
+    private javax.swing.JTextField txtCatatanTambahan;
+    private javax.swing.JTextField txtNamaPelanggan;
+    private javax.swing.JTextField txtNomorPolisi;
     // End of variables declaration//GEN-END:variables
-
-    // ===================== Komponen bantu =====================
-    private static class CircleIcon implements Icon {
-
-        private final int ukuran;
-        private final Color warna;
-
-        CircleIcon(int ukuran, Color warna) {
-            this.ukuran = ukuran;
-            this.warna = warna;
-        }
-
-        @Override
-        public void paintIcon(Component c, Graphics g, int x, int y) {
-            Graphics2D g2 = (Graphics2D) g.create();
-            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            g2.setColor(warna);
-            g2.setStroke(new BasicStroke(2f));
-            g2.drawOval(x + 2, y + 2, ukuran - 4, ukuran - 4);
-            g2.dispose();
-        }
-
-        @Override
-        public int getIconWidth() {
-            return ukuran;
-        }
-
-        @Override
-        public int getIconHeight() {
-            return ukuran;
-        }
-    }
-
-    private static class PesananRenderer extends JLabel implements TableCellRenderer {
-
-        PesananRenderer() {
-            super("+ Pesanan", SwingConstants.CENTER);
-            setFont(new Font("Segoe UI", Font.PLAIN, 11));
-            setOpaque(true);
-            setBackground(Color.WHITE);
-            setForeground(new Color(0x2F6DB3));
-            setBorder(BorderFactory.createLineBorder(WARNA_GARIS));
-        }
-
-        @Override
-        public Component getTableCellRendererComponent(JTable table, Object value,
-                boolean isSelected, boolean hasFocus, int row, int column) {
-            setBackground(isSelected ? WARNA_SELEKSI : Color.WHITE);
-            return this;
-        }
-    }
-
-    private abstract static class PerubahanDokumen implements DocumentListener {
-
-        public abstract void update();
-
-        @Override
-        public void insertUpdate(DocumentEvent e) {
-            update();
-        }
-
-        @Override
-        public void removeUpdate(DocumentEvent e) {
-            update();
-        }
-
-        @Override
-        public void changedUpdate(DocumentEvent e) {
-            update();
-        }
-    }
 }
