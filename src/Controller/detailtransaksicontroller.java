@@ -32,9 +32,9 @@ public class detailtransaksicontroller {
     }
 
     // UPDATE
-    public boolean update(detailtransaksi d) {
-        return detailtransaksiDAO.update(d);
-    }
+//    public boolean update(detailtransaksi d) {
+//        return detailtransaksiDAO.update(d);
+//    }
 
     // DELETE
     public boolean hapus(int id) {
