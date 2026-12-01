@@ -90,27 +90,6 @@ public class detailtransaksiDAO {
         return data;
     }
 
-    // UPDATE
-//    public boolean update(detailtransaksi d) {
-//        String sql = "UPDATE `Detail Transaksi` SET "
-//                + "idTransaksi=?, idPktLyn=?, `Nama Paket`=?, "
-//                + "`Jumlah Paket`=?, Subtotal=? "
-//                + "WHERE idDetailTR=?";
-//
-//        try (PreparedStatement ps = getConnection().prepareStatement(sql)) {
-//            ps.setInt(1, d.getIdTransaksi());
-//            ps.setInt(2, d.getIdPktLyn());
-//            ps.setString(3, d.getNamaPaket());
-//            ps.setInt(4, d.getJumlahPaket());
-//            ps.setDouble(5, d.getSubtotal());
-//            ps.setInt(6, d.getIdDetailTR());
-//
-//            return ps.executeUpdate() > 0;
-//        } catch (SQLException e) {
-//            System.out.println(e.getMessage());
-//            return false;
-//        }
-//    }
 
     // DELETE
     public boolean hapus(int id) {

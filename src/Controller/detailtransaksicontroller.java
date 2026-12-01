@@ -31,11 +31,7 @@ public class detailtransaksicontroller {
         return detailtransaksiDAO.getByTransaksi(idTransaksi);
     }
 
-    // UPDATE
-//    public boolean update(detailtransaksi d) {
-//        return detailtransaksiDAO.update(d);
-//    }
-
+    
     // DELETE
     public boolean hapus(int id) {
         return detailtransaksiDAO.hapus(id);
