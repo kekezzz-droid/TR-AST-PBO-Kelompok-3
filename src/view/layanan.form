@@ -82,6 +82,7 @@
                           <Component id="lblTanggal" alignment="0" max="32767" attributes="0"/>
                           <Component id="lblJam" alignment="0" max="32767" attributes="0"/>
                           <Component id="garis" alignment="0" max="32767" attributes="0"/>
+                          <Component id="btnDashboard" alignment="0" max="32767" attributes="0"/>
                           <Component id="btnPesan" alignment="0" max="32767" attributes="0"/>
                           <Component id="btnPelanggan" alignment="0" max="32767" attributes="0"/>
                           <Component id="btnPaket" alignment="0" max="32767" attributes="0"/>
@@ -102,6 +103,8 @@
                       <Component id="lblJam" min="-2" max="-2" attributes="0"/>
                       <EmptySpace max="-2" attributes="0"/>
                       <Component id="garis" min="-2" pref="10" max="-2" attributes="0"/>
+                      <EmptySpace max="-2" attributes="0"/>
+                      <Component id="btnDashboard" min="-2" pref="38" max="-2" attributes="0"/>
                       <EmptySpace max="-2" attributes="0"/>
                       <Component id="btnPesan" min="-2" pref="38" max="-2" attributes="0"/>
                       <EmptySpace max="-2" attributes="0"/>
@@ -134,6 +137,11 @@
               </Properties>
             </Component>
             <Component class="javax.swing.JSeparator" name="garis"/>
+            <Component class="javax.swing.JButton" name="btnDashboard">
+              <Properties>
+                <Property name="text" type="java.lang.String" value="Dashboard"/>
+              </Properties>
+            </Component>
             <Component class="javax.swing.JButton" name="btnPesan">
               <Properties>
                 <Property name="text" type="java.lang.String" value="Pesan Sekarang"/>

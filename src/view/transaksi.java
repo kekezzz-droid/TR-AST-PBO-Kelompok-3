@@ -72,6 +72,7 @@ public class transaksi extends javax.swing.JFrame {
         lblTanggal = new javax.swing.JLabel();
         lblJam = new javax.swing.JLabel();
         garis = new javax.swing.JSeparator();
+        btnDashboard = new javax.swing.JButton();
         btnPesan = new javax.swing.JButton();
         btnPelanggan = new javax.swing.JButton();
         btnPaket = new javax.swing.JButton();
@@ -129,6 +130,8 @@ public class transaksi extends javax.swing.JFrame {
         lblJam.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         lblJam.setText("12.00 WIB");
 
+        btnDashboard.setText("Dashboard");
+
         btnPesan.setText("Pesan Sekarang");
 
         btnPelanggan.setText("Pelanggan");
@@ -148,6 +151,7 @@ public class transaksi extends javax.swing.JFrame {
                     .addComponent(lblTanggal, javax.swing.GroupLayout.DEFAULT_SIZE, 186, Short.MAX_VALUE)
                     .addComponent(lblJam, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                     .addComponent(garis)
+                    .addComponent(btnDashboard, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                     .addComponent(btnPesan, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                     .addComponent(btnPelanggan, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                     .addComponent(btnPaket, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
@@ -165,6 +169,8 @@ public class transaksi extends javax.swing.JFrame {
                 .addComponent(lblJam)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(garis, javax.swing.GroupLayout.PREFERRED_SIZE, 10, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(btnDashboard, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(btnPesan, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
@@ -642,6 +648,7 @@ public class transaksi extends javax.swing.JFrame {
         btnHapusPesanan.addActionListener(e -> hapusPesananTerpilih());
         btnBayar.addActionListener(e -> prosesPembayaran());
         cmbPembayaran.addActionListener(e -> perbaruiMetodePembayaran());
+        btnDashboard.addActionListener(e -> bukaForm(new dashboard()));
         btnPesan.addActionListener(e -> {
             lblTanggal.setText(tanggalIndonesia());
             lblJam.setText(jamIndonesia());
@@ -1157,6 +1164,7 @@ public class transaksi extends javax.swing.JFrame {
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnBayar;
+    private javax.swing.JButton btnDashboard;
     private javax.swing.JButton btnHapusPesanan;
     private javax.swing.JButton btnPaket;
     private javax.swing.JButton btnPelanggan;

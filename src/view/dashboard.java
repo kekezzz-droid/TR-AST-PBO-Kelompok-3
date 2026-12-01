@@ -524,6 +524,10 @@ public class dashboard extends javax.swing.JFrame {
         aturFont();
         aturTabelPeringkat();
 
+        btnDashboard.addActionListener(e -> {
+            lblTanggal.setText(tanggalIndonesia());
+            lblJam.setText(jamIndonesia());
+        });
         btnPesan.addActionListener(e -> bukaForm(new transaksi()));
         btnPelanggan.addActionListener(e -> bukaForm(new customer()));
         btnPaket.addActionListener(e -> bukaForm(new layanan()));
