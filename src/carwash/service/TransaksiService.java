@@ -11,13 +11,12 @@ import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.util.List;
 
-/** Menyimpan transaksi + detailnya secara atomik (commit / rollback). */
+
 public class TransaksiService {
     private final TransaksiDAO transaksiDAO = new TransaksiDAO();
     private final DetailTransaksiDAO detailDAO = new DetailTransaksiDAO();
     private final PembayaranService pembayaran = new PembayaranService();
 
-    /** @return ID transaksi yang baru dibuat */
     public int simpanTransaksi(Transaksi t, List<DetailTransaksi> items) throws SQLException {
         if (t.getIdPelanggan() <= 0) throw new IllegalArgumentException("Pelanggan belum dipilih.");
         if (items == null || items.isEmpty()) throw new IllegalArgumentException("Belum ada layanan yang dipilih.");

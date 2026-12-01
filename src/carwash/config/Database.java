@@ -4,7 +4,7 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 
-/** Pengelola koneksi MySQL. Sesuaikan URL, USER dan PASSWORD. */
+
 public class Database {
     private static final String URL =
             "jdbc:mysql://localhost:3306/carwash_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Jakarta";

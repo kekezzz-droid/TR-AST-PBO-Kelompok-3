@@ -34,4 +34,8 @@ public class Transaksi {
     public void setMetodeBayar(String metodeBayar) { this.metodeBayar = metodeBayar; }
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
+
+    public Object getNoPolisi() {
+        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+    }
 }

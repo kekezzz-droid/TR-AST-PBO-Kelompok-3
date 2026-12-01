@@ -6,7 +6,7 @@ import java.text.NumberFormat;
 import java.util.List;
 import java.util.Locale;
 
-/** Logika perhitungan dan validasi pembayaran. */
+
 public class PembayaranService {
 
     public static final String[] METODE = {"TUNAI", "QRIS", "TRANSFER"};
@@ -26,7 +26,7 @@ public class PembayaranService {
         if (bayar < total) throw new IllegalArgumentException("Uang bayar kurang dari total tagihan.");
     }
 
-    /** Mengubah teks seperti "50.000" atau "50000" menjadi angka. */
+
     public static double parseUang(String teks) {
         if (teks == null || teks.trim().isEmpty()) return 0;
         String bersih = teks.trim().replace("Rp", "").replace(" ", "").replace(".", "").replace(",", ".");

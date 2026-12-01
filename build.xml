@@ -5,7 +5,15 @@
     <property name="classes.dir" value="${build.dir}/classes"/>
     <property name="dist.dir" value="dist"/>
     <property name="lib.dir" value="lib"/>
-    <property name="main.class" value="carwash.view.MainMenu"/>
+     <target name="run-single" depends="compile">
+        <java classname="${run.class}" fork="true">
+            <classpath>
+                <path refid="classpath"/>
+                <pathelement location="${classes.dir}"/>
+            </classpath>
+        </java>
+    </target>
+    <property name="main.class" value="carwash.main.Main"/>
 
     <path id="classpath">
         <fileset dir="${lib.dir}" includes="*.jar"/>
